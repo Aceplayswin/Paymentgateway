@@ -49,7 +49,11 @@ const PORT = Number(process.env.PORT) || 3000;
 
 // Liveness for nginx / deploy health checks. Must not depend on DB so a
 // brief MySQL blip cannot take the process offline and cause 502s.
-app.get('/api/health', async (_req, res) => {
+// Also served at /health: nginx (`location /api/ { proxy_pass http://127.0.0.1:3000/; }`)
+// strips one /api, so https://casypay.com/api/health arrives here as /health
+// and https://casypay.com/api/api/health as /api/health. Either URL must work
+// for the deploy workflow's health check (its API_URL variable may be either).
+app.get(['/api/health', '/health'], async (_req, res) => {
   try {
     const conn = await pool.getConnection();
     conn.release();

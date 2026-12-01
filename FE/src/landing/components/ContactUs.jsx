@@ -94,7 +94,7 @@ export default function ContactUs() {
                 </span>
                 <div>
                   <h3>Email</h3>
-                  <a href="mailto:support@paygate.com">support@paygate.com</a>
+                  <a href="mailto:support@casypay.com">support@casypay.com</a>
                 </div>
               </div>
               <div className="contact-info-item">

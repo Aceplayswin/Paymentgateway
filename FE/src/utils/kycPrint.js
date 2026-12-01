@@ -77,7 +77,7 @@ export function buildKycSummaryHtml(formData, email) {
 <html>
 <head>
   <meta charset="utf-8" />
-  <title>Paygate KYC Summary</title>
+  <title>Casypay KYC Summary</title>
   <style>
     body { font-family: Arial, sans-serif; color: #0f172a; padding: 24px; }
     h1 { font-size: 1.4rem; margin-bottom: 4px; }

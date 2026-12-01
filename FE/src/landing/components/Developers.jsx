@@ -4,7 +4,7 @@ import { Check, Copy } from "lucide-react";
 export default function Developers() {
   const [copied, setCopied] = useState(false);
 
-  const codeSnippet = `const payment = await paygate.payins.create({
+  const codeSnippet = `const payment = await casypay.payins.create({
   amount: 24900,
   currency: "INR",
   customer: "merchant_customer_108",
@@ -30,7 +30,7 @@ return payment.checkout_url;`;
               <span className="mock-dot" style={{ backgroundColor: "#f59e0b" }}></span>
               <span className="mock-dot" style={{ backgroundColor: "#10b981" }}></span>
             </div>
-            <strong>paygate.js</strong>
+            <strong>casypay.js</strong>
             <button 
               className="copy-btn" 
               onClick={copyToClipboard}
@@ -41,7 +41,7 @@ return payment.checkout_url;`;
           </div>
           <pre>
             <code>
-              <span className="code-keyword">const</span> payment = <span className="code-keyword">await</span> paygate.payins.<span className="code-function">create</span>({`{`}
+              <span className="code-keyword">const</span> payment = <span className="code-keyword">await</span> casypay.payins.<span className="code-function">create</span>({`{`}
               {"\n  "}amount: <span className="code-number">24900</span>,
               {"\n  "}currency: <span className="code-string">"INR"</span>,
               {"\n  "}customer: <span className="code-string">"merchant_customer_108"</span>,

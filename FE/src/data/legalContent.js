@@ -5,7 +5,7 @@ export const termsSections = [
     id: "introduction",
     title: "1. Introduction",
     paragraphs: [
-      'Welcome to Paygate ("we", "us", or "our"). These Terms and Conditions ("Terms") govern your access to and use of the Paygate payment gateway platform, website, APIs, dashboards, and related services (collectively, the "Services").',
+      'Welcome to Casypay ("we", "us", or "our"). These Terms and Conditions ("Terms") govern your access to and use of the Casypay payment gateway platform, website, APIs, dashboards, and related services (collectively, the "Services").',
       "By registering for an account, accessing the dashboard, or using any part of the Services, you agree to be bound by these Terms. If you do not agree, you must not use the Services.",
     ],
   },
@@ -13,8 +13,8 @@ export const termsSections = [
     id: "definitions",
     title: "2. Definitions",
     list: [
-      "Merchant: A business entity registered on Paygate to accept or process payments.",
-      "Customer: An end user making a payment to a Merchant through Paygate.",
+      "Merchant: A business entity registered on Casypay to accept or process payments.",
+      "Customer: An end user making a payment to a Merchant through Casypay.",
       "Transaction: Any payment, refund, settlement, or related financial activity processed through the Services.",
       "KYC: Know Your Customer verification procedures required under applicable law.",
     ],
@@ -31,7 +31,7 @@ export const termsSections = [
     id: "payment-services",
     title: "4. Payment Services",
     paragraphs: [
-      "Paygate provides payment aggregation, transaction routing, settlement reporting, and related merchant tools. Availability of specific payment methods, settlement cycles, and service features may vary based on your business category, risk profile, and regulatory requirements.",
+      "Casypay provides payment aggregation, transaction routing, settlement reporting, and related merchant tools. Availability of specific payment methods, settlement cycles, and service features may vary based on your business category, risk profile, and regulatory requirements.",
       "We may decline, suspend, or reverse transactions where required by law, banking partners, fraud controls, or compliance reviews.",
     ],
   },
@@ -49,7 +49,7 @@ export const termsSections = [
     id: "fees-settlements",
     title: "6. Fees and Settlements",
     paragraphs: [
-      "Applicable transaction fees, chargeback costs, and settlement schedules are disclosed in your merchant agreement or dashboard. Paygate may deduct fees, reserves, chargebacks, refunds, and penalties from settlement amounts as permitted by law and your agreement.",
+      "Applicable transaction fees, chargeback costs, and settlement schedules are disclosed in your merchant agreement or dashboard. Casypay may deduct fees, reserves, chargebacks, refunds, and penalties from settlement amounts as permitted by law and your agreement.",
       "Settlement timelines may be affected by banking holidays, compliance holds, or risk reviews.",
     ],
   },
@@ -68,8 +68,8 @@ export const termsSections = [
     id: "liability",
     title: "8. Limitation of Liability",
     paragraphs: [
-      "The Services are provided on an \"as available\" basis. To the maximum extent permitted by law, Paygate is not liable for indirect, incidental, special, or consequential damages arising from use of the Services, including loss of profits, data, or business opportunities.",
-      "Our aggregate liability for any claim relating to the Services is limited to the fees paid by you to Paygate in the three months preceding the event giving rise to the claim, unless a higher amount is required by applicable law.",
+      "The Services are provided on an \"as available\" basis. To the maximum extent permitted by law, Casypay is not liable for indirect, incidental, special, or consequential damages arising from use of the Services, including loss of profits, data, or business opportunities.",
+      "Our aggregate liability for any claim relating to the Services is limited to the fees paid by you to Casypay in the three months preceding the event giving rise to the claim, unless a higher amount is required by applicable law.",
     ],
   },
   {
@@ -91,7 +91,7 @@ export const termsSections = [
     id: "contact",
     title: "11. Contact Us",
     paragraphs: [
-      "For questions about these Terms, contact legal@paygate.com or write to Paygate Limited, Mumbai, India.",
+      "For questions about these Terms, contact legal@casypay.com or write to Casypay Limited, Mumbai, India.",
     ],
   },
 ];
@@ -101,7 +101,7 @@ export const privacySections = [
     id: "introduction",
     title: "1. Introduction",
     paragraphs: [
-      'Paygate Limited ("Paygate", "we", "us") respects your privacy and is committed to protecting personal data processed through our payment gateway platform.',
+      'Casypay Limited ("Casypay", "we", "us") respects your privacy and is committed to protecting personal data processed through our payment gateway platform.',
       "This Privacy Policy explains what information we collect, how we use it, whom we share it with, and the choices available to you.",
     ],
   },
@@ -113,7 +113,7 @@ export const privacySections = [
       "KYC and compliance data: identity documents, business registrations, beneficial ownership, and verification records.",
       "Transaction data: payment amounts, timestamps, payment method metadata, settlement details, and dispute records.",
       "Technical data: IP address, device information, browser type, logs, and usage analytics.",
-      "Communications: support requests, emails, and feedback submitted to Paygate.",
+      "Communications: support requests, emails, and feedback submitted to Casypay.",
     ],
   },
   {
@@ -154,7 +154,7 @@ export const privacySections = [
     title: "7. Your Rights",
     paragraphs: [
       "Depending on applicable law, you may have rights to access, correct, delete, restrict, or object to certain processing of your personal data. You may also withdraw consent where processing is consent-based, without affecting prior lawful processing.",
-      "To exercise your rights, contact privacy@paygate.com. We may need to verify your identity before responding.",
+      "To exercise your rights, contact privacy@casypay.com. We may need to verify your identity before responding.",
     ],
   },
   {
@@ -175,7 +175,7 @@ export const privacySections = [
     id: "contact",
     title: "10. Contact Us",
     paragraphs: [
-      "For privacy-related questions or requests, contact privacy@paygate.com or Paygate Limited, Mumbai, India.",
+      "For privacy-related questions or requests, contact privacy@casypay.com or Casypay Limited, Mumbai, India.",
     ],
   },
 ];

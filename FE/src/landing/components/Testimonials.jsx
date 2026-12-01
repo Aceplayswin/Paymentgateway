@@ -6,7 +6,7 @@ export default function Testimonials() {
     {
       initials: "AM",
       quote:
-        "Paygate gave us one reliable layer for collections, payouts, and settlements. Our finance team now has real-time clarity across every merchant flow.",
+        "Casypay gave us one reliable layer for collections, payouts, and settlements. Our finance team now has real-time clarity across every merchant flow.",
       name: "Ananya Mehta",
       role: "Head of Payments, UrbanCart",
     },

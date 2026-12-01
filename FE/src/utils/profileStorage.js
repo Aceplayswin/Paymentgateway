@@ -48,7 +48,7 @@ function buildDefaultProfile(email = getUserEmail()) {
   return {
     fullName: displayName,
     username: isAdmin ? "admin" : "merchant",
-    email: normalizedEmail || (isAdmin ? "admin@paygate.com" : "merchant@paygate.com"),
+    email: normalizedEmail || (isAdmin ? "admin@casypay.com" : "merchant@casypay.com"),
     phone: onboarding?.phoneNumber || (isAdmin ? "+91 98765 43210" : "+91 91234 56789"),
     jobTitle: isAdmin ? "Administrator" : "Business Owner",
     department: isAdmin ? "Management" : "Operations",

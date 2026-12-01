@@ -95,7 +95,7 @@ function ForgotPassword() {
 
               <h2 className="login-card__title">Forgot your password?</h2>
               <p className="login-card__subtitle">
-                Enter the email linked to your Paygate account. We&apos;ll send you a secure link to
+                Enter the email linked to your Casypay account. We&apos;ll send you a secure link to
                 reset your password.
               </p>
 
@@ -117,7 +117,7 @@ function ForgotPassword() {
                     disabled={isSubmitting}
                   />
                   <p className="login-field-hint">
-                    Use the same email you registered with on Paygate.
+                    Use the same email you registered with on Casypay.
                   </p>
                 </div>
 
@@ -151,7 +151,7 @@ function ForgotPassword() {
               </button>
             </p>
             <p className="login-card__disclaimer">
-              Paygate Limited is a RBI authorised Payment Aggregator.
+              Casypay Limited is a RBI authorised Payment Aggregator.
             </p>
           </div>
         </section>

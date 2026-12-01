@@ -13,11 +13,11 @@ function LoginNavbar() {
   return (
     <header className="login-navbar">
       <nav className="login-navbar__inner" aria-label="Authentication navigation">
-        <Link className="login-navbar__brand" to="/" aria-label="Paygate home">
+        <Link className="login-navbar__brand" to="/" aria-label="Casypay home">
           <span className="login-navbar__logo" aria-hidden="true">
             P
           </span>
-          <span className="login-navbar__name">Paygate</span>
+          <span className="login-navbar__name">Casypay</span>
         </Link>
 
         <div className="login-navbar__actions">

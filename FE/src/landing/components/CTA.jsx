@@ -25,7 +25,7 @@ export default function CTA() {
               <Link className="btn btn-ghost-light" to="/login">Login Dashboard</Link>
             </>
           )}
-          <a className="btn btn-ghost-light" href="mailto:sales@paygate.com">Schedule Demo</a>
+          <a className="btn btn-ghost-light" href="mailto:sales@casypay.com">Schedule Demo</a>
         </div>
         
         {/* Glow effect blobs inside panel */}

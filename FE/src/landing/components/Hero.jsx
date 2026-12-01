@@ -57,7 +57,7 @@ export default function Hero() {
           </div>
         </div>
 
-        <div className="hero-visual reveal visible" aria-label="Paygate dashboard preview">
+        <div className="hero-visual reveal visible" aria-label="Casypay dashboard preview">
           {/* Subtle floating glow rings */}
           <div className="dashboard-orbit orbit-one"></div>
           <div className="dashboard-orbit orbit-two"></div>

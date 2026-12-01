@@ -7,8 +7,8 @@ export default function Footer() {
       <div className="layout footer-grid">
         <div className="footer-brand-column">
           <a className="brand" href="#home">
-            <span className="brand-mark">P</span>
-            <span>Paygate</span>
+            <span className="brand-mark">C</span>
+            <span>Casypay</span>
           </a>
           <p className="footer-desc">Premium payment gateway infrastructure for India and global markets.</p>
         </div>
@@ -38,14 +38,14 @@ export default function Footer() {
         </div>
         <div>
           <h3>Support</h3>
-          <a href="mailto:support@paygate.com">Email</a>
+          <a href="mailto:support@casypay.com">Email</a>
           <a href="tel:+1234567890">Phone</a>
           <a href="#chat">Live Chat</a>
           <a href="#linkedin">LinkedIn</a>
         </div>
       </div>
       <div className="layout footer-bottom">
-        <p>&copy; {new Date().getFullYear()} Paygate. All rights reserved.</p>
+        <p>&copy; {new Date().getFullYear()} Casypay. All rights reserved.</p>
       </div>
     </footer>
   );

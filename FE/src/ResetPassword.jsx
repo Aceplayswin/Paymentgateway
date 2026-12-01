@@ -81,7 +81,7 @@ function ResetPassword() {
       <div className="bg-shape shape-3" />
 
       <section className="auth-card" aria-label="Reset password form">
-        <div className="auth-brand">PAYGATE</div>
+        <div className="auth-brand">CASYPAY</div>
         <h1>Set New Password</h1>
         <p className="auth-subtitle">
           Create a new password for <strong>{pendingSession.email}</strong>.

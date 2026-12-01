@@ -49,7 +49,7 @@ export default function Features() {
           <p className="eyebrow">Unified platform</p>
           <h2>Everything your payment operations team needs.</h2>
           <p>
-            Paygate brings collections, payouts, settlements, chargebacks, monitoring, and analytics into one
+            Casypay brings collections, payouts, settlements, chargebacks, monitoring, and analytics into one
             premium operating layer.
           </p>
         </div>

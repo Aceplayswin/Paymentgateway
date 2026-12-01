@@ -15,11 +15,11 @@ function OnboardingShell({ children }) {
 
       <header className="onboarding-navbar">
         <nav className="onboarding-navbar__inner" aria-label="Onboarding navigation">
-          <Link className="onboarding-navbar__brand" to="/" aria-label="Paygate home">
+          <Link className="onboarding-navbar__brand" to="/" aria-label="Casypay home">
             <span className="onboarding-navbar__logo" aria-hidden="true">
               P
             </span>
-            <span className="onboarding-navbar__name">Paygate</span>
+            <span className="onboarding-navbar__name">Casypay</span>
           </Link>
 
           <div className="onboarding-navbar__actions">

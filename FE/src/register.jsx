@@ -253,7 +253,7 @@ function Register() {
               </button>
             </p>
             <p className="login-card__disclaimer">
-              Paygate Limited is a RBI authorised Payment Aggregator.
+              Casypay Limited is a RBI authorised Payment Aggregator.
             </p>
           </div>
         </section>

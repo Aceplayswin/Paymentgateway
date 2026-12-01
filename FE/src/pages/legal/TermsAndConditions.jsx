@@ -6,7 +6,7 @@ function TermsAndConditions() {
   return (
     <LegalPageShell title="Terms & Conditions" lastUpdated={LEGAL_LAST_UPDATED}>
       <p className="legal-page__intro">
-        Please read these Terms carefully before using Paygate services. These Terms apply to all
+        Please read these Terms carefully before using Casypay services. These Terms apply to all
         merchants, administrators, and authorized users of the platform.
       </p>
       <LegalDocument sections={termsSections} />

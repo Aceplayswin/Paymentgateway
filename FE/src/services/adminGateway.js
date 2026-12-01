@@ -5,7 +5,7 @@ const BASE = "/api/admin";
 // --- Platform acquiring gateways (admin only) -------------------------------
 // Credentials live in the server environment, not the UI. The admin only sees
 // which gateways are connected and chooses which one is active. The underlying
-// processor is never exposed to merchants or end users — it's all "Paygate".
+// processor is never exposed to merchants or end users — it's all "Casypay".
 
 // Lists connected gateways with their active/inactive status.
 export function listGateways() {

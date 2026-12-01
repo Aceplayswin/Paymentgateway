@@ -44,7 +44,7 @@ function ApplicationUnderReview() {
         </div>
         <h1>Application Under Review</h1>
         <p className="auth-subtitle">
-          Thank you for registering with PayGate. Our compliance team is reviewing your merchant
+          Thank you for registering with Casypay. Our compliance team is reviewing your merchant
           application. You will receive an email at <strong>{email}</strong> once your account is
           approved.
         </p>

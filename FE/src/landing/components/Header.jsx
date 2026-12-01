@@ -33,9 +33,9 @@ export default function Header() {
   return (
     <header className={`site-header ${scrolled ? "scrolled" : ""}`}>
       <nav className="nav-shell" aria-label="Main navigation">
-        <a className="brand" href="#home" aria-label="Paygate home">
-          <span className="brand-mark">P</span>
-          <span>Paygate</span>
+        <a className="brand" href="#home" aria-label="Casypay home">
+          <span className="brand-mark">C</span>
+          <span>Casypay</span>
         </a>
 
         <button 

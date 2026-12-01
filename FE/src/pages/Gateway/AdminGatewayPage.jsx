@@ -6,7 +6,7 @@ import { showServerErrorToast, showServerSuccessToast } from "../../utils/toast"
 // Admin gateway control. Acquiring credentials are configured in the server
 // environment (.env) — never entered here. The admin only sees which gateways
 // are connected and decides which one is active. Merchants and end users never
-// learn which processor actually settles their payments; to them it's "Paygate".
+// learn which processor actually settles their payments; to them it's "Casypay".
 
 function AdminGatewayPage() {
   const [gateways, setGateways] = useState([]);
@@ -76,7 +76,7 @@ function AdminGatewayPage() {
           <p>
             Choose which acquiring gateway processes payments. Credentials are configured
             securely in the server environment — they are never entered or shown here.
-            Merchants and customers only ever see Paygate; the underlying processor stays
+            Merchants and customers only ever see Casypay; the underlying processor stays
             hidden.
           </p>
         </div>

@@ -9,11 +9,11 @@ export default function FAQ() {
     },
     {
       question: "Which payment methods are supported?",
-      answer: "Paygate supports UPI, cards, net banking, wallets, and major international payment methods."
+      answer: "Casypay supports UPI, cards, net banking, wallets, and major international payment methods."
     },
     {
       question: "Do you support international payments?",
-      answer: "Yes. Paygate supports cross-border payments, multi-currency flows, and global settlement operations."
+      answer: "Yes. Casypay supports cross-border payments, multi-currency flows, and global settlement operations."
     },
     {
       question: "Is the platform PCI DSS compliant?",

@@ -139,7 +139,7 @@ function Sidebar({ collapsed, mobileOpen, onToggleCollapse, onCloseMobile, onLog
         <div className="sidebar-top">
           <div className="logo-wrap">
             <span>PG</span>
-            <strong className="sidebar-label">PayGate Pro</strong>
+            <strong className="sidebar-label">Casypay Pro</strong>
           </div>
         </div>
 

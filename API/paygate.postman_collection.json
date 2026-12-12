@@ -183,7 +183,7 @@
             "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"admin@paygate.com\",\n  \"password\": \"Test@1234\"\n}"
+              "raw": "{\n  \"email\": \"admin@casypay.com\",\n  \"password\": \"Test@1234\"\n}"
             }
           }
         },

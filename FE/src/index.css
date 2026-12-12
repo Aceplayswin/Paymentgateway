@@ -168,6 +168,14 @@ body {
   letter-spacing: 0.12em;
 }
 
+.auth-brand-logo {
+  display: block;
+  width: 92px;
+  height: 58px;
+  object-fit: contain;
+  border-radius: 12px;
+}
+
 h1 {
   margin: 14px 0 8px;
   font-size: 1.76rem;
@@ -616,14 +624,12 @@ h1 {
   box-shadow: 0 4px 14px rgba(15, 23, 42, 0.1);
 }
 
-.logo-wrap span {
+.sidebar-logo {
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  display: grid;
-  place-items: center;
-  background: linear-gradient(135deg, #2563eb, #7c3aed);
-  font-weight: 700;
+  display: block;
+  object-fit: contain;
 }
 
 .side-nav {

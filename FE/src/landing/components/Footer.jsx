@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import BrandLogo from "../../components/BrandLogo";
 
 export default function Footer() {
   return (
@@ -7,7 +8,7 @@ export default function Footer() {
       <div className="layout footer-grid">
         <div className="footer-brand-column">
           <a className="brand" href="#home">
-            <span className="brand-mark">C</span>
+            <BrandLogo className="brand-mark" />
             <span>Casypay</span>
           </a>
           <p className="footer-desc">Premium payment gateway infrastructure for India and global markets.</p>

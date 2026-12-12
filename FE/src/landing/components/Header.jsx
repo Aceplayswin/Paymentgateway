@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Sun, Moon, Menu, X } from "lucide-react";
 import { useTheme } from "../../context/ThemeProvider";
 import { getDashboardPath, isAuthenticated } from "../../utils/authStorage";
+import BrandLogo from "../../components/BrandLogo";
 
 export default function Header() {
   const [isOpen, setIsOpen] = useState(false);
@@ -34,7 +35,7 @@ export default function Header() {
     <header className={`site-header ${scrolled ? "scrolled" : ""}`}>
       <nav className="nav-shell" aria-label="Main navigation">
         <a className="brand" href="#home" aria-label="Casypay home">
-          <span className="brand-mark">C</span>
+          <BrandLogo className="brand-mark" />
           <span>Casypay</span>
         </a>
 

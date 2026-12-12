@@ -561,7 +561,7 @@ After running `npm run seed:demo`, log in with:
 
 | Role | Email | Password |
 |------|-------|----------|
-| **Admin** | `admin@paygate.com` | `Test@1234` |
+| **Admin** | `admin@casypay.com` | `Test@1234` |
 | **Merchant** (Acme Retail) | `acme.retail@example.com` | `Test@1234` |
 | **Merchant** (Urban Cart) | `urban.cart@example.com` | `Test@1234` |
 

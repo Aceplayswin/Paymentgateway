@@ -24,6 +24,7 @@ import {
   FiUsers,
   FiWifi,
 } from "react-icons/fi";
+import BrandLogo from "../components/BrandLogo";
 
 const menuConfig = [
   { label: "Dashboard", icon: FiGrid, path: "/dashboard", roles: ["admin", "merchant"] },
@@ -138,7 +139,7 @@ function Sidebar({ collapsed, mobileOpen, onToggleCollapse, onCloseMobile, onLog
 
         <div className="sidebar-top">
           <div className="logo-wrap">
-            <span>PG</span>
+            <BrandLogo className="sidebar-logo" />
             <strong className="sidebar-label">Casypay Pro</strong>
           </div>
         </div>

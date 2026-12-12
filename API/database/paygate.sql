@@ -617,7 +617,7 @@ CREATE TABLE `users` (
 
 LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
-INSERT INTO `users` VALUES (1,'pgpg6074','Paygate','Gateway','admin@paygate.com','0000000000','$2b$10$ajn4qY9q9r8ePSpuYRTFKODVjvC9nj3eSovtm73MWjqr0CpG9eOrC','admin','approved','verified',NULL,NULL,'2026-06-27 05:19:59',NULL,NULL,NULL,NULL,NULL,'2026-06-27 05:19:59','2026-10-14 11:21:50','2026-06-27 05:19:59','2026-10-14 11:21:50'),(3,'mepa8189','Merchant','Paygate','merchant@paygate.com','0000000001','$2b$10$091lRHO/h9PIWSpiymjI0OtiWn61K6T.RaQupRVtfHLnSUULcnJSG','merchant','approved','verified','2026-06-27 07:12:45',1,'2026-06-27 05:22:35',NULL,NULL,NULL,NULL,NULL,'2026-06-27 05:22:35','2026-10-14 11:15:57','2026-06-27 05:22:35','2026-10-14 11:15:57');
+INSERT INTO `users` VALUES (1,'pgpg6074','Paygate','Gateway','admin@casypay.com','0000000000','$2b$10$ajn4qY9q9r8ePSpuYRTFKODVjvC9nj3eSovtm73MWjqr0CpG9eOrC','admin','approved','verified',NULL,NULL,'2026-06-27 05:19:59',NULL,NULL,NULL,NULL,NULL,'2026-06-27 05:19:59','2026-10-14 11:21:50','2026-06-27 05:19:59','2026-10-14 11:21:50'),(3,'mepa8189','Merchant','Paygate','merchant@casypay.com','0000000001','$2b$10$091lRHO/h9PIWSpiymjI0OtiWn61K6T.RaQupRVtfHLnSUULcnJSG','merchant','approved','verified','2026-06-27 07:12:45',1,'2026-06-27 05:22:35',NULL,NULL,NULL,NULL,NULL,'2026-06-27 05:22:35','2026-10-14 11:15:57','2026-06-27 05:22:35','2026-10-14 11:15:57');
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
 

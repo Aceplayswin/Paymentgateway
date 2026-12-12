@@ -12,7 +12,7 @@ const IpWhitelist = require('../models/ipWhitelist.model');
 const PayoutBalance = require('../models/payoutBalance.model');
 
 const DEMO_PASSWORD = 'Test@1234';
-const ADMIN_EMAIL = 'admin@paygate.com';
+const ADMIN_EMAIL = 'admin@casypay.com';
 
 const daysAgo = (days, hour = 12) => {
   const date = new Date();

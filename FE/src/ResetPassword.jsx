@@ -8,6 +8,7 @@ import {
   validatePassword,
 } from "./utils/validation";
 import { showServerErrorToast, showServerSuccessToast } from "./utils/toast";
+import BrandLogo from "./components/BrandLogo";
 
 function ResetPassword() {
   const navigate = useNavigate();
@@ -81,7 +82,7 @@ function ResetPassword() {
       <div className="bg-shape shape-3" />
 
       <section className="auth-card" aria-label="Reset password form">
-        <div className="auth-brand">CASYPAY</div>
+        <BrandLogo className="auth-brand-logo" />
         <h1>Set New Password</h1>
         <p className="auth-subtitle">
           Create a new password for <strong>{pendingSession.email}</strong>.

@@ -2,6 +2,7 @@ import { Moon, Sun } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { useTheme } from "../../context/ThemeProvider";
 import { getDashboardPath, isAuthenticated } from "../../utils/authStorage";
+import BrandLogo from "../BrandLogo";
 
 function LoginNavbar() {
   const { pathname } = useLocation();
@@ -14,9 +15,7 @@ function LoginNavbar() {
     <header className="login-navbar">
       <nav className="login-navbar__inner" aria-label="Authentication navigation">
         <Link className="login-navbar__brand" to="/" aria-label="Casypay home">
-          <span className="login-navbar__logo" aria-hidden="true">
-            P
-          </span>
+          <BrandLogo className="login-navbar__logo" />
           <span className="login-navbar__name">Casypay</span>
         </Link>
 

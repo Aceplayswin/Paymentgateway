@@ -55,14 +55,14 @@ function AuthPromoIllustration() {
       <rect x="108" y="152" width="96" height="8" rx="4" fill="#94a3b8" opacity="0.55" />
 
       <rect x="108" y="178" width="112" height="96" rx="14" fill="#eff6ff" />
-      <text x="120" y="204" fill="#64748b" fontSize="11" fontFamily="Plus Jakarta Sans, sans-serif">
+      <text x="120" y="204" fill="#64748b" fontSize="11" fontFamily="Inter, sans-serif">
         Total Volume
       </text>
-      <text x="120" y="236" fill="#0f172a" fontSize="24" fontWeight="700" fontFamily="Plus Jakarta Sans, sans-serif">
+      <text x="120" y="236" fill="#0f172a" fontSize="24" fontWeight="700" fontFamily="Inter, sans-serif">
         ₹8.42 Cr
       </text>
       <rect x="120" y="248" width="52" height="18" rx="9" fill="#dcfce7" />
-      <text x="132" y="261" fill="#15803d" fontSize="10" fontWeight="700" fontFamily="Plus Jakarta Sans, sans-serif">
+      <text x="132" y="261" fill="#15803d" fontSize="10" fontWeight="700" fontFamily="Inter, sans-serif">
         +18.6%
       </text>
 
@@ -71,7 +71,7 @@ function AuthPromoIllustration() {
       <rect x="264" y="218" width="12" height="42" rx="4" fill="#60a5fa" />
       <rect x="282" y="206" width="12" height="54" rx="4" fill="#2563eb" />
       <rect x="300" y="224" width="12" height="36" rx="4" fill="#3b82f6" />
-      <text x="246" y="198" fill="#64748b" fontSize="10" fontFamily="Plus Jakarta Sans, sans-serif">
+      <text x="246" y="198" fill="#64748b" fontSize="10" fontFamily="Inter, sans-serif">
         Weekly trend
       </text>
 
@@ -105,21 +105,21 @@ function AuthPromoIllustration() {
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-        <text x="96" y="174" fill="#ffffff" fontSize="12" fontWeight="700" fontFamily="Plus Jakarta Sans, sans-serif">
+        <text x="96" y="174" fill="#ffffff" fontSize="12" fontWeight="700" fontFamily="Inter, sans-serif">
           Payment Received
         </text>
       </g>
 
       <g filter="url(#authPromoFloatShadow)">
         <rect x="72" y="72" width="92" height="34" rx="17" className="login-promo__illustration-chip" />
-        <text x="88" y="94" className="login-promo__illustration-chip-text" fontSize="11" fontWeight="700" fontFamily="Plus Jakarta Sans, sans-serif">
+        <text x="88" y="94" className="login-promo__illustration-chip-text" fontSize="11" fontWeight="700" fontFamily="Inter, sans-serif">
           UPI · Live
         </text>
       </g>
 
       <g filter="url(#authPromoFloatShadow)">
         <rect x="286" y="56" width="118" height="34" rx="17" className="login-promo__illustration-chip" />
-        <text x="302" y="78" className="login-promo__illustration-chip-text" fontSize="11" fontWeight="700" fontFamily="Plus Jakarta Sans, sans-serif">
+        <text x="302" y="78" className="login-promo__illustration-chip-text" fontSize="11" fontWeight="700" fontFamily="Inter, sans-serif">
           T+1 Settlement
         </text>
       </g>

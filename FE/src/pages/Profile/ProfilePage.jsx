@@ -141,18 +141,7 @@ function ProfilePage() {
 
   return (
     <section className="profile-page">
-      <header className="content-header content-header--with-actions">
-        <div>
-          <h1>My Profile</h1>
-          <p>View and manage your personal information.</p>
-        </div>
-        {!isEditing ? (
-          <button type="button" className="profile-action-btn" onClick={handleStartEdit}>
-            <FiEdit2 aria-hidden="true" />
-            Edit Profile
-          </button>
-        ) : null}
-      </header>
+      <h1 className="ui-visually-hidden">My profile</h1>
 
       <div className="profile-page__grid">
         <aside className="profile-summary-card">
@@ -225,6 +214,12 @@ function ProfilePage() {
             <header className="profile-panel-card__header">
               <FiUser aria-hidden="true" />
               <h3>Personal Information</h3>
+              {!isEditing ? (
+                <button type="button" className="profile-action-btn" onClick={handleStartEdit}>
+                  <FiEdit2 aria-hidden="true" />
+                  Edit Profile
+                </button>
+              ) : null}
             </header>
 
             <div className="profile-form-grid">

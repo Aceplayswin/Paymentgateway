@@ -1,64 +1,76 @@
-import { useCallback, useEffect, useState } from "react";
-import DataTable from "../../components/DataTable";
+import { FiCheckCircle, FiCreditCard, FiXCircle } from "react-icons/fi";
+import Badge from "../../components/Badge";
 import { fetchPayinTransactions } from "../../Api";
 import { getUserRole } from "../../utils/authStorage";
 import { getTransactionFilterSections } from "../../utils/filterPresets";
-import { showServerErrorToast } from "../../utils/toast";
+import { toRupee } from "../Dashboard/dashboardFormat";
+import { LeadCell } from "../Merchant/MerchantParts";
+import { plural, sumAmounts, withStatus } from "./payinFormat";
+import { DateLines, Money, PayinListPage } from "./PayinParts";
+
+// Built once: a new list on every render would reset the filters.
+const ADMIN_FILTERS = getTransactionFilterSections(true);
+const MERCHANT_FILTERS = getTransactionFilterSections(false);
+const SEARCHABLE_KEYS = ["transactionId", "orderId", "customer", "merchant", "method", "status"];
+
+const LEAD_COLUMN = {
+  label: "Customer",
+  render: (row) => <LeadCell title={row.customer || "Customer"} sub={row.transactionId} />,
+};
+
+function readKpis(rows, total) {
+  const paid = withStatus(rows, "status", "success");
+  const pending = withStatus(rows, "status", "pending").length;
+
+  return [
+    { label: "Total payments", value: total.toLocaleString("en-IN"), Icon: FiCreditCard, note: "All payments so far" },
+    {
+      label: "Collected",
+      value: sumAmounts(paid, "amount"),
+      Icon: FiCheckCircle,
+      note: plural(paid.length, "successful payment"),
+    },
+    {
+      label: "Failed payments",
+      value: withStatus(rows, "status", "failed").length,
+      Icon: FiXCircle,
+      note: `${pending || "None"} pending`,
+    },
+  ];
+}
 
 function Transactions() {
-  const isHoldingAdminRole = getUserRole() === "admin";
-  const [rows, setRows] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  const loadTransactions = useCallback(async () => {
-    setLoading(true);
-
-    try {
-      const response = await fetchPayinTransactions();
-      setRows(Array.isArray(response.data) ? response.data : []);
-    } catch (error) {
-      setRows([]);
-      showServerErrorToast(error);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    loadTransactions();
-  }, [loadTransactions]);
-
-  const tableColumns = [
-    { key: "transactionId", label: "Transaction ID" },
-    { key: "orderId", label: "Order ID" },
-    { key: "customer", label: "Customer Name" },
-    isHoldingAdminRole ? { key: "merchant", label: "Merchant" } : null,
-    { key: "amount", label: "Amount" },
-    { key: "method", label: "Payment Method" },
-    { key: "status", label: "Status", type: "badge" },
-    { key: "timestamp", label: "Date & Time" },
-  ].filter(Boolean);
+  const isAdmin = getUserRole() === "admin";
 
   return (
-    <section>
-      <header className="content-header">
-        <div>
-          <h1>Payin Transactions</h1>
-          <p>Track incoming payment flows by method, status, and date.</p>
-        </div>
-      </header>
-      {loading ? (
-        <p className="table-empty">Loading transactions...</p>
-      ) : (
-        <DataTable
-          title={isHoldingAdminRole ? "Platform Payin Transactions" : "Payin Transactions"}
-          rows={rows}
-          columns={tableColumns}
-          searchableKeys={["transactionId", "orderId", "customer", "merchant", "method", "status"]}
-          filterSections={getTransactionFilterSections(isHoldingAdminRole)}
-        />
-      )}
-    </section>
+    <PayinListPage
+      title="Payin transactions"
+      tableTitle={isAdmin ? "Platform payments" : "Payments"}
+      fetchRows={fetchPayinTransactions}
+      readKpis={readKpis}
+      idKey="transactionId"
+      leadColumn={LEAD_COLUMN}
+      columns={[
+        { label: "Order", render: (row) => row.orderId || "—" },
+        ...(isAdmin ? [{ label: "Merchant", render: (row) => row.merchant || "—" }] : []),
+        { label: "Amount", render: (row) => <Money value={row.amount} /> },
+        { label: "Method", render: (row) => row.method || "—" },
+        { label: "Status", render: (row) => <Badge status={row.status || "Pending"} /> },
+        { label: "Date", render: (row) => <DateLines value={row.timestamp} /> },
+      ]}
+      readDetails={(row) => [
+        { label: "Order", value: row.orderId },
+        ...(isAdmin ? [{ label: "Merchant", value: row.merchant }] : []),
+        { label: "Amount", value: toRupee(row.amount) },
+        { label: "Method", value: row.method },
+        { label: "Date", value: row.timestamp },
+        { label: "Status", value: <Badge status={row.status || "Pending"} /> },
+      ]}
+      empty={{ Icon: FiCreditCard, title: "No payments yet", text: "Payments from customers will show here." }}
+      searchPlaceholder="Search payments"
+      searchableKeys={SEARCHABLE_KEYS}
+      filterSections={isAdmin ? ADMIN_FILTERS : MERCHANT_FILTERS}
+    />
   );
 }
 

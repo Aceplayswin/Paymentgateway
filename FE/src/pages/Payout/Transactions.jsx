@@ -40,12 +40,7 @@ function Transactions() {
 
   return (
     <section>
-      <header className="content-header">
-        <div>
-          <h1>Payout Transactions</h1>
-          <p>Beneficiary payouts with bulk operations and export-ready records.</p>
-        </div>
-      </header>
+      <h1 className="ui-visually-hidden">Payout transactions</h1>
       {loading ? (
         <p className="table-empty">Loading payout transactions...</p>
       ) : (

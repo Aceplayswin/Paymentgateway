@@ -1,0 +1,667 @@
+/* List pages: New requests, KYC requests, All merchants and the seven Payin pages.
+   Base styles come from dashboard-home.css. */
+
+/* Three equal number cards above the table */
+.merchant-page .dash-kpi {
+  grid-column: span 4;
+}
+
+/* Toolbar: same look as the dashboard table */
+.merchant-page .table-toolbar {
+  margin-bottom: 18px;
+  padding: 0;
+}
+
+.merchant-page .table-toolbar h3 {
+  color: var(--ui-text);
+  font-family: var(--ui-font);
+  font-size: var(--fs-md);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.dash-home .table-toolbar__subtitle {
+  margin-top: 2px;
+  color: var(--ui-text-muted);
+  font-size: var(--fs-sm);
+}
+
+.merchant-page .table-controls input,
+.merchant-page .table-controls .filter-btn,
+.merchant-page .table-controls .outline-btn,
+.merchant-page .dash-panel .filter-btn {
+  font-family: var(--ui-font);
+}
+
+.merchant-page .table-controls .filter-btn,
+.merchant-page .table-controls .outline-btn,
+.merchant-page .dash-panel .filter-btn {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.merchant-page .table-controls .search-wrap {
+  min-width: 0;
+}
+
+/* The filter area hides what runs out of it, which also cuts off the card shadow */
+.merchant-page .filter-layout:not(.is-open),
+.merchant-page .filter-layout:not(.is-open) .filter-layout__content {
+  overflow: visible;
+}
+
+/* Table cells. The rows follow the width of the table box, which shrinks when the filter panel is open. */
+.merchant-page .table-wrap {
+  container: rows / inline-size;
+}
+
+.merchant-page table {
+  min-width: 0;
+}
+
+.merchant-page td {
+  line-height: 1.4;
+}
+
+.merchant-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.merchant-cell__avatar {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--ui-hover);
+  color: var(--ui-brand-text);
+  font-size: var(--fs-md);
+  font-weight: 700;
+}
+
+tbody tr:hover .merchant-cell__avatar {
+  background: var(--ui-surface);
+}
+
+.merchant-cell__copy,
+.merchant-lines {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.merchant-lines,
+.merchant-page td .badge {
+  white-space: nowrap;
+}
+
+.merchant-lines small {
+  white-space: normal;
+}
+
+.merchant-cell__copy strong {
+  color: var(--ui-text);
+  font-weight: 600;
+}
+
+.merchant-cell__copy small,
+.merchant-lines small {
+  color: var(--ui-text-muted);
+  font-size: var(--fs-xs);
+  overflow-wrap: anywhere;
+}
+
+.merchant-row-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.merchant-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--ui-line);
+  border-radius: 999px;
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  font-family: var(--ui-font);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.merchant-btn:hover:not(:disabled) {
+  border-color: var(--ui-focus);
+}
+
+.merchant-btn--approve {
+  border-color: var(--ui-brand);
+  background: var(--ui-brand);
+  color: #ffffff;
+}
+
+.merchant-btn--approve:hover:not(:disabled) {
+  background: var(--ui-brand-hover);
+}
+
+.merchant-btn--reject {
+  border-color: transparent;
+  background: var(--ui-danger-bg);
+  color: var(--ui-danger);
+}
+
+.merchant-btn--reject:hover:not(:disabled) {
+  border-color: var(--ui-danger);
+}
+
+.merchant-btn:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+
+.merchant-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.merchant-loading {
+  display: grid;
+  gap: 12px;
+}
+
+.merchant-loading .dash-skeleton {
+  min-height: 56px;
+  border-radius: var(--ui-radius-control);
+}
+
+.merchant-page .pagination-wrap button {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-family: var(--ui-font);
+  cursor: pointer;
+}
+
+.merchant-page .pagination-wrap button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+/* Details window */
+.merchant-details {
+  max-height: calc(100dvh - 40px);
+  overflow: auto;
+  padding: 24px;
+  border-color: var(--ui-line);
+  border-radius: var(--ui-radius-card);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow);
+  color: var(--ui-text);
+  font-family: var(--ui-font);
+}
+
+.merchant-details__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.merchant-details__list {
+  margin: 16px 0 0;
+}
+
+.merchant-details__list div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 48px;
+  border-top: 1px solid var(--ui-line);
+  font-size: var(--fs-base);
+}
+
+.merchant-details__list dt {
+  color: var(--ui-text-muted);
+}
+
+.merchant-details__list dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* When the columns no longer fit, each row becomes a card. No sideways scrolling to reach the buttons. */
+@container rows (max-width: 899px) {
+  .merchant-page thead {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+
+  .merchant-page table,
+  .merchant-page tbody {
+    display: block;
+  }
+
+  .merchant-page tbody {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .merchant-page tbody tr {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid var(--ui-line);
+    border-radius: var(--ui-radius-control);
+  }
+
+  /* An odd last card fills the row, so no empty cell is left */
+  .merchant-page tbody tr:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .merchant-page tbody tr:hover {
+    background: transparent;
+  }
+
+  .merchant-page tbody tr:hover .merchant-cell__avatar {
+    background: var(--ui-hover);
+  }
+
+  .merchant-page tbody td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 40px;
+    padding: 6px 0;
+    border: 0;
+    text-align: right;
+  }
+
+  .merchant-page tbody td::before {
+    flex-shrink: 0;
+    color: var(--ui-text-muted);
+    content: attr(data-label);
+    font-size: var(--fs-xs);
+  }
+
+  .merchant-page tbody td:first-child {
+    justify-content: center;
+    margin-bottom: 6px;
+    padding: 0 0 14px;
+    border-bottom: 1px solid var(--ui-line);
+    text-align: center;
+  }
+
+  .merchant-page tbody td:first-child::before,
+  .merchant-page tbody td[data-label="Actions"]::before {
+    content: none;
+  }
+
+  .merchant-page .merchant-cell {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .merchant-page tbody td[data-label="Actions"] {
+    margin-top: auto;
+    padding: 10px 0 0;
+  }
+
+  /* One button alone fills the card */
+  .merchant-page td > .merchant-btn {
+    flex: 1;
+  }
+
+  .merchant-row-actions {
+    display: grid;
+    flex: 1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .merchant-btn {
+    height: 40px;
+    padding: 0 6px;
+  }
+}
+
+@container dash (max-width: 639px) {
+  /* First card on its own row, the other two side by side, so no empty cell is left */
+  .merchant-page .dash-kpi {
+    grid-column: span 6;
+  }
+
+  .merchant-page .dash-kpi:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .merchant-page .table-toolbar {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .merchant-page .table-controls .filter-btn,
+  .merchant-page .table-controls .outline-btn {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .merchant-page .pagination-wrap {
+    justify-content: center;
+  }
+}
+
+@container rows (max-width: 579px) {
+  .merchant-page tbody {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Payin summary and sales report: a wide card beside a smaller card */
+.payin-panels .dash-panel__body {
+  align-content: stretch;
+}
+
+/* On desktop the two cards reach the bottom of the window */
+@container dash (min-width: 1020px) {
+  .payin-panels {
+    min-height: min(calc(100dvh - 291px), 640px);
+  }
+}
+
+/* Reports has two rows of cards, so it scrolls */
+.dash-grid.payin-panels--rows {
+  min-height: 0;
+}
+
+.payin-chart {
+  position: relative;
+  min-height: 280px;
+}
+
+.payin-chart > div {
+  position: absolute;
+  inset: 0;
+}
+
+/* The ring grows with its card */
+.payin-panels .dash-gauge {
+  grid-template-rows: minmax(200px, 1fr) auto;
+}
+
+.payin-panels .dash-gauge__chart > :first-child {
+  position: absolute;
+  inset: 0;
+}
+
+.payin-panels .dash-view-all {
+  flex: none;
+}
+
+.payin-panels .payin-methods {
+  align-content: stretch;
+  gap: 10px;
+}
+
+.payin-methods li {
+  align-content: center;
+  min-height: 76px;
+  padding: 12px 16px;
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius-control);
+}
+
+.payin-latest {
+  display: grid;
+  gap: 8px;
+}
+
+.payin-latest li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 60px;
+  padding: 8px 14px;
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius-control);
+  color: var(--ui-text);
+  font-size: var(--fs-base);
+}
+
+.payin-latest__amount {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 14px;
+}
+
+.payin-latest__amount .badge {
+  justify-content: center;
+  min-width: 78px;
+}
+
+.payin-loading {
+  min-height: 280px;
+}
+
+/* Gateway page */
+.gateway-card {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 16px;
+}
+
+.gateway-card__details {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.gateway-card__details div,
+.gateway-checks li {
+  padding: 14px 16px;
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius-control);
+}
+
+.gateway-card__details div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 64px;
+}
+
+.gateway-card__details dt {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 12px;
+  color: var(--ui-text-muted);
+  font-size: var(--fs-sm);
+}
+
+.gateway-card__details dd {
+  margin: 0;
+  color: var(--ui-text);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.gateway-card__action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.dash-home .gateway-card__action p {
+  color: var(--ui-text-muted);
+  font-size: var(--fs-sm);
+}
+
+.gateway-checks {
+  display: grid;
+  gap: 10px;
+}
+
+.gateway-checks li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 72px;
+  font-size: var(--fs-base);
+}
+
+.gateway-checks__icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--ui-hover);
+  color: var(--ui-text-muted);
+}
+
+.gateway-checks__icon--done {
+  background: var(--ui-success-bg);
+  color: var(--ui-success);
+}
+
+@container dash (max-width: 639px) {
+  .gateway-card__details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .gateway-card__details div {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 4px;
+    padding: 14px 8px;
+  }
+
+  .gateway-card__details dt {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .gateway-card__details dd {
+    font-size: var(--fs-base);
+    text-align: center;
+  }
+
+  .gateway-card__action {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .gateway-card__action .ui-btn {
+    width: 100%;
+  }
+
+  .gateway-checks li {
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    text-align: center;
+  }
+}
+
+/* The two cards stack here, so the smaller one must not leave an empty half */
+@container dash (max-width: 1019px) {
+  .merchant-page .dash-panel--side {
+    grid-column: 1 / -1;
+  }
+
+  .merchant-page .dash-links__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .merchant-page .dash-links__item {
+    flex-wrap: nowrap;
+  }
+
+  .merchant-page .dash-links__copy {
+    flex: 1;
+    order: 0;
+  }
+}
+
+@container dash (max-width: 639px) {
+  .merchant-page .dash-links__list {
+    gap: 14px;
+  }
+
+  .merchant-page .dash-links__item {
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 8px;
+    text-align: center;
+  }
+
+  .merchant-page .dash-links__copy {
+    flex: none;
+  }
+
+  .payin-latest li {
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px;
+    text-align: center;
+  }
+
+  .payin-latest .merchant-cell {
+    flex-direction: column;
+    gap: 6px;
+  }
+}
+
+/* Three buttons in a narrow row: the labels are clear without icons */
+@container rows (max-width: 289px) {
+  .merchant-btn svg {
+    display: none;
+  }
+}
+
+/* index.css stacks the toolbar on phones and tablets; a tablet has room for one row */
+@media (min-width: 640px) and (max-width: 900px) {
+  .merchant-page .table-controls {
+    display: flex;
+    flex-wrap: nowrap;
+  }
+
+  .merchant-page .table-controls .search-wrap {
+    flex: 1;
+  }
+
+  .merchant-page .table-controls .filter-btn,
+  .merchant-page .table-controls .outline-btn {
+    flex: 0 0 auto;
+  }
+}

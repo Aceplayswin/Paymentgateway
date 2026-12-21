@@ -9,14 +9,19 @@ import {
   createEmptyFilters,
 } from "../utils/filterUtils";
 
+// One shared empty list. A new [] on every render would reset the filters in an endless loop,
+// which also stops the router from opening another page.
+const EMPTY_LIST = [];
+
 function TableToolbar({
   title,
+  subtitle = "",
   searchValue,
   onSearchChange,
   searchPlaceholder = "Search records",
-  filterSections = [],
-  rows = [],
-  searchableKeys = [],
+  filterSections = EMPTY_LIST,
+  rows = EMPTY_LIST,
+  searchableKeys = EMPTY_LIST,
   onFilteredRowsChange,
   actions = null,
   contentClassName = "table-card",
@@ -102,7 +107,14 @@ function TableToolbar({
     >
       <div className={contentClassName || undefined}>
         <div className="table-toolbar">
-          <h3>{title}</h3>
+          {subtitle ? (
+            <div>
+              <h3>{title}</h3>
+              <p className="table-toolbar__subtitle">{subtitle}</p>
+            </div>
+          ) : (
+            <h3>{title}</h3>
+          )}
           <div className="table-controls">
             <SearchBar value={searchValue} onChange={onSearchChange} placeholder={searchPlaceholder} />
             {filterSections.length ? (

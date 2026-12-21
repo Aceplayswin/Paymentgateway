@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink, useLocation } from "react-router-dom";
 import { useAdminNotifications } from "../context/AdminNotificationContext";
 import { getDashboardPath, getUserRole } from "../utils/authStorage";
 import {
@@ -7,8 +7,6 @@ import {
   FiBookOpen,
   FiBriefcase,
   FiChevronDown,
-  FiChevronLeft,
-  FiChevronRight,
   FiCode,
   FiCreditCard,
   FiDollarSign,
@@ -23,23 +21,24 @@ import {
   FiTerminal,
   FiUsers,
   FiWifi,
+  FiX,
 } from "react-icons/fi";
 import BrandLogo from "../components/BrandLogo";
 
 const menuConfig = [
   { label: "Dashboard", icon: FiGrid, path: "/dashboard", roles: ["admin", "merchant"] },
   {
-    label: "MERCHANT",
+    label: "Merchants",
     icon: FiUsers,
     roles: ["admin"],
     children: [
       { label: "New Request", path: "/merchant/new-request", icon: FiFileText, roles: ["admin"], badgeKey: "merchantRequests" },
       { label: "KYC Requests", path: "/merchant/kyc-requests", icon: FiShield, roles: ["admin"], badgeKey: "kycRequests" },
-      { label: "All Merchant", path: "/merchant/all", icon: FiList, roles: ["admin"] },
+      { label: "All Merchants", path: "/merchant/all", icon: FiList, roles: ["admin"] },
     ],
   },
   {
-    label: "PAYIN",
+    label: "Payin",
     icon: FiCreditCard,
     roles: ["admin", "merchant"],
     children: [
@@ -53,7 +52,7 @@ const menuConfig = [
     ],
   },
   {
-    label: "PAYOUT",
+    label: "Payout",
     icon: FiBriefcase,
     roles: ["admin", "merchant"],
     children: [
@@ -63,9 +62,9 @@ const menuConfig = [
       { label: "Balance", path: "/payout/balance", icon: FiDollarSign, roles: ["admin", "merchant"] },
     ],
   },
-  { label: "GATEWAY", icon: FiKey, path: "/admin/gateway", roles: ["admin"] },
+  { label: "Gateway", icon: FiKey, path: "/admin/gateway", roles: ["admin"] },
   {
-    label: "API & DOCS",
+    label: "API & Docs",
     icon: FiTerminal,
     roles: ["merchant"],
     children: [
@@ -73,16 +72,20 @@ const menuConfig = [
       { label: "API Documentation", path: "/developers/docs", icon: FiCode, roles: ["merchant"] },
     ],
   },
-  { label: "REPORTS", icon: FiFileText, path: "/payin/reports", roles: ["admin", "merchant"] },
+  { label: "Reports", icon: FiFileText, path: "/payin/reports", roles: ["admin", "merchant"] },
 ];
 
-function Sidebar({ collapsed, mobileOpen, onToggleCollapse, onCloseMobile, onLogout }) {
-  const [openSections, setOpenSections] = useState({
-    MERCHANT: true,
-    PAYIN: false,
-    PAYOUT: false,
-    "API & DOCS": false,
-  });
+function Sidebar({ collapsed, mobileOpen, onCloseMobile, onLogout }) {
+  const { pathname } = useLocation();
+  // Merchants starts open, and so does the group of the current page.
+  const [openSections, setOpenSections] = useState(() =>
+    Object.fromEntries(
+      menuConfig
+        .filter((menu) => menu.children)
+        .map((menu) => [menu.label, menu.label === "Merchants" || menu.children.some((child) => child.path === pathname)]),
+    ),
+  );
+  const [tip, setTip] = useState(null);
 
   const userRole = getUserRole();
   const dashboardPath = getDashboardPath(userRole);
@@ -112,53 +115,65 @@ function Sidebar({ collapsed, mobileOpen, onToggleCollapse, onCloseMobile, onLog
   }, [collapsed, mobileOpen]);
 
   const toggleSection = (label) => {
-    if (collapsed) {
-      onToggleCollapse();
-      setOpenSections((prev) => ({ ...prev, [label]: true }));
-      return;
-    }
+    setTip(null);
     setOpenSections((prev) => ({ ...prev, [label]: !prev[label] }));
   };
+
+  // The narrow sidebar has icons only, so the name appears beside the one in use.
+  const showTip = (event) => {
+    const row = event.target.closest("[data-tip]");
+    if (!collapsed || !row) {
+      setTip(null);
+      return;
+    }
+    const box = row.getBoundingClientRect();
+    setTip({ text: row.dataset.tip, top: box.top + box.height / 2 });
+  };
+  const hideTip = () => setTip(null);
 
   const getNavClass = ({ isActive }) => (isActive ? "menu-link active" : "menu-link");
   const getSubNavClass = ({ isActive }) => (isActive ? "submenu-item active" : "submenu-item");
 
   return (
     <>
-      {mobileOpen ? <div className="sidebar-backdrop" onClick={onCloseMobile} aria-hidden="true" /> : null}
-      <aside className={classes}>
-        <button
-          type="button"
-          className="sidebar-edge-toggle"
-          onClick={onToggleCollapse}
-          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-          title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-        >
-          {collapsed ? <FiChevronRight /> : <FiChevronLeft />}
-        </button>
+      <div className={`sidebar-backdrop ${mobileOpen ? "open" : ""}`} onClick={onCloseMobile} aria-hidden="true" />
+      <aside
+        className={classes}
+        onMouseOver={showTip}
+        onMouseLeave={hideTip}
+        onFocus={showTip}
+        onBlur={hideTip}
+      >
 
         <div className="sidebar-top">
           <div className="logo-wrap">
             <BrandLogo className="sidebar-logo" />
             <strong className="sidebar-label">Casypay Pro</strong>
           </div>
+          <button type="button" className="icon-action sidebar-close" onClick={onCloseMobile} aria-label="Close menu">
+            <FiX />
+          </button>
         </div>
 
-        <nav className="side-nav">
+        <nav className="side-nav" onScroll={hideTip}>
           {filteredMenuConfig.map((menu) => {
             if (menu.children) {
               const isOpen = openSections[menu.label];
               const MenuIcon = menu.icon;
               return (
                 <div key={menu.label} className="menu-group">
-                  <button type="button" className="menu-parent" onClick={() => toggleSection(menu.label)}>
-                    <span>
-                      <MenuIcon />
-                      <span className="sidebar-label">{menu.label}</span>
-                    </span>
-                    <FiChevronDown className={`sidebar-chevron ${isOpen ? "rotated" : ""}`} />
+                  <button
+                    type="button"
+                    className="menu-parent"
+                    onClick={() => toggleSection(menu.label)}
+                    aria-expanded={isOpen}
+                    data-tip={menu.label}
+                  >
+                    <MenuIcon />
+                    <span className="sidebar-label">{menu.label}</span>
+                    <FiChevronDown className="sidebar-chevron" />
                   </button>
-                  {isOpen || collapsed ? (
+                  <div className={`submenu-wrap ${isOpen ? "open" : ""}`}>
                     <div className="submenu">
                       {menu.children.map((child) => {
                         const ChildIcon = child.icon;
@@ -170,6 +185,7 @@ function Sidebar({ collapsed, mobileOpen, onToggleCollapse, onCloseMobile, onLog
                             end
                             className={getSubNavClass}
                             onClick={onCloseMobile}
+                            data-tip={child.label}
                           >
                             <ChildIcon />
                             <span className="sidebar-label">{child.label}</span>
@@ -180,14 +196,14 @@ function Sidebar({ collapsed, mobileOpen, onToggleCollapse, onCloseMobile, onLog
                         );
                       })}
                     </div>
-                  ) : null}
+                  </div>
                 </div>
               );
             }
 
             const Icon = menu.icon;
             return (
-              <NavLink key={menu.path} to={menu.path} end className={getNavClass} onClick={onCloseMobile}>
+              <NavLink key={menu.path} to={menu.path} end className={getNavClass} onClick={onCloseMobile} data-tip={menu.label}>
                 <Icon />
                 <span className="sidebar-label">{menu.label}</span>
               </NavLink>
@@ -196,11 +212,17 @@ function Sidebar({ collapsed, mobileOpen, onToggleCollapse, onCloseMobile, onLog
         </nav>
 
         <div className="sidebar-footer">
-          <button type="button" className="logout-link" onClick={onLogout}>
+          <button type="button" className="logout-link" onClick={onLogout} data-tip="Logout">
             <FiLogOut />
             <span className="sidebar-label">Logout</span>
           </button>
         </div>
+
+        {tip && collapsed ? (
+          <span className="sidebar-tip" style={{ top: tip.top }} aria-hidden="true">
+            {tip.text}
+          </span>
+        ) : null}
       </aside>
     </>
   );

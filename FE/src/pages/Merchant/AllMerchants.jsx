@@ -1,47 +1,49 @@
 import { useCallback, useEffect, useState } from "react";
+import { FiUserCheck, FiUsers, FiUserX } from "react-icons/fi";
 import Badge from "../../components/Badge";
-import Pagination from "../../components/Pagination";
-import TableToolbar from "../../components/TableToolbar";
 import { merchantDirectoryFilterSections } from "../../utils/filterPresets";
 import { fetchAllMerchants } from "../../services/merchantAdmin";
 import { showServerErrorToast } from "../../utils/toast";
-
-const PAGE_SIZE = 10;
+import { formatDate } from "./merchantFormat";
+import { MerchantCell, MerchantPage, MerchantTable, TwoLines } from "./MerchantParts";
 
 const ALL_MERCHANTS_SEARCHABLE_KEYS = [
   "merchantCode",
+  "firstName",
+  "lastName",
   "username",
   "email",
   "phoneNumber",
   "approvalStatus",
 ];
 
-function formatDate(value) {
-  if (!value) {
-    return "—";
-  }
-  return new Date(value).toLocaleString();
+function capitalise(text) {
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-function formatName(merchant) {
-  const name = `${merchant.firstName || ""} ${merchant.lastName || ""}`.trim();
-  return name || merchant.username || "—";
-}
+const KYC_LABELS = { verified: "Verified", submitted: "Under review", rejected: "Rejected" };
 
-function getReviewDate(merchant) {
+function ReviewCell({ merchant }) {
   if (merchant.approvalStatus === "approved") {
-    return formatDate(merchant.approvedAt);
+    return <TwoLines main={formatDate(merchant.approvedAt)} sub="Approved" />;
   }
   if (merchant.approvalStatus === "rejected") {
-    return formatDate(merchant.rejectedAt);
+    return <TwoLines main={formatDate(merchant.rejectedAt)} sub={merchant.rejectionReason || "Rejected"} />;
   }
-  return "—";
+  return "Waiting";
 }
 
+const COLUMNS = [
+  { label: "Merchant", render: (row) => <MerchantCell merchant={row} /> },
+  { label: "Account", render: (row) => <TwoLines main={row.merchantCode} sub={row.username} /> },
+  { label: "Phone", render: (row) => row.phoneNumber || "—" },
+  { label: "Approval", render: (row) => <Badge status={capitalise(row.approvalStatus || "pending")} /> },
+  { label: "KYC", render: (row) => <Badge status={KYC_LABELS[row.userKycStatus] || "Not started"} /> },
+  { label: "Registered", render: (row) => <span className="merchant-lines">{formatDate(row.createdAt)}</span> },
+  { label: "Reviewed", render: (row) => <ReviewCell merchant={row} /> },
+];
+
 function AllMerchants() {
-  const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
-  const [filteredRows, setFilteredRows] = useState([]);
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
@@ -72,98 +74,40 @@ function AllMerchants() {
     loadMerchants();
   }, [loadMerchants]);
 
-  const totalPages = Math.max(1, Math.ceil(filteredRows.length / PAGE_SIZE));
-  const pagedRows = filteredRows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-
-  const handleFilteredRowsChange = useCallback((nextRows) => {
-    setFilteredRows(nextRows);
-    setPage(1);
-  }, []);
+  const ready = rows.length > 0 || (!loading && !errorMessage);
+  const count = (status) => rows.filter((row) => (row.approvalStatus || "pending") === status).length;
+  const verified = rows.filter((row) => row.userKycStatus === "verified").length;
+  const pending = count("pending");
 
   return (
-    <section>
-      <header className="content-header">
-        <div>
-          <h1>All Merchant</h1>
-          <p>View all registered merchant accounts and their approval status.</p>
-        </div>
-      </header>
-
-      <TableToolbar
-          title="Merchant Directory"
-          searchValue={search}
-          onSearchChange={(value) => {
-            setSearch(value);
-            setPage(1);
-          }}
-          searchPlaceholder="Search merchants..."
-          filterSections={merchantDirectoryFilterSections}
-          rows={rows}
-          searchableKeys={ALL_MERCHANTS_SEARCHABLE_KEYS}
-          onFilteredRowsChange={handleFilteredRowsChange}
-        >
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Merchant Code</th>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Phone</th>
-                <th>Username</th>
-                <th>Approval Status</th>
-                <th>Requested At</th>
-                <th>Approved / Rejected At</th>
-                <th>Last Login</th>
-                <th>Registered At</th>
-              </tr>
-            </thead>
-            <tbody>
-              {loading ? (
-                <tr>
-                  <td colSpan={10} className="table-empty">
-                    Loading merchants...
-                  </td>
-                </tr>
-              ) : errorMessage ? (
-                <tr>
-                  <td colSpan={10} className="table-empty">
-                    {errorMessage}
-                  </td>
-                </tr>
-              ) : pagedRows.length === 0 ? (
-                <tr>
-                  <td colSpan={10} className="table-empty">
-                    No merchants found.
-                  </td>
-                </tr>
-              ) : (
-                pagedRows.map((row) => (
-                  <tr key={row.merchantId}>
-                    <td>{row.merchantCode}</td>
-                    <td>{formatName(row)}</td>
-                    <td>{row.email}</td>
-                    <td>{row.phoneNumber || "—"}</td>
-                    <td>{row.username}</td>
-                    <td>
-                      <Badge status={row.approvalStatus || "pending"} />
-                    </td>
-                    <td>{formatDate(row.approvalRequestedAt)}</td>
-                    <td>{getReviewDate(row)}</td>
-                    <td>{formatDate(row.lastLogin)}</td>
-                    <td>{formatDate(row.createdAt)}</td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        {!loading && filteredRows.length > 0 ? (
-          <Pagination currentPage={page} totalPages={totalPages} onPageChange={setPage} />
-        ) : null}
-      </TableToolbar>
-    </section>
+    <MerchantPage
+      title="All merchants"
+      loading={loading}
+      kpis={[
+        {
+          label: "Registered merchants",
+          value: ready ? rows.length : "–",
+          Icon: FiUsers,
+          note: ready ? `${pending || "None"} waiting for approval` : loading ? "Loading merchants" : "Could not load",
+        },
+        { label: "Approved", value: ready ? count("approved") : "–", Icon: FiUserCheck, note: ready ? `${verified} with KYC verified` : "" },
+        { label: "Rejected", value: ready ? count("rejected") : "–", Icon: FiUserX, note: "Accounts not accepted" },
+      ]}
+    >
+      <MerchantTable
+        title="Merchant directory"
+        rows={rows}
+        columns={COLUMNS}
+        loading={loading}
+        errorMessage={errorMessage}
+        onRetry={loadMerchants}
+        empty={{ Icon: FiUsers, title: "No merchants yet", text: "New merchants will show here after they sign up." }}
+        searchPlaceholder="Search merchants"
+        searchableKeys={ALL_MERCHANTS_SEARCHABLE_KEYS}
+        filterSections={merchantDirectoryFilterSections}
+        pageSize={10}
+      />
+    </MerchantPage>
   );
 }
 

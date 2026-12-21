@@ -1,65 +1,73 @@
-import { useCallback, useEffect, useState } from "react";
-import DataTable from "../../components/DataTable";
+import { FiAlertTriangle, FiClock, FiShield } from "react-icons/fi";
+import Badge from "../../components/Badge";
 import { fetchPayinChargebacksLiens } from "../../Api";
-import { showServerErrorToast } from "../../utils/toast";
+import { buildFilterSections } from "../../utils/filterUtils";
+import { LeadCell } from "../Merchant/MerchantParts";
+import { withStatus } from "./payinFormat";
+import { PayinListPage } from "./PayinParts";
+
+const FILTERS = buildFilterSections({
+  filterKey: "priority",
+  filterOptions: [
+    { value: "critical", label: "Critical" },
+    { value: "high", label: "High" },
+    { value: "medium", label: "Medium" },
+    { value: "low", label: "Low" },
+  ],
+});
+const SEARCHABLE_KEYS = ["disputeId", "transactionId", "reason", "status", "priority"];
+
+const LEAD_COLUMN = {
+  label: "Dispute",
+  render: (row) => <LeadCell title={row.reason || "Dispute"} sub={row.disputeId} Icon={FiShield} />,
+};
+
+const COLUMNS = [
+  { label: "Transaction", render: (row) => row.transactionId || "—" },
+  { label: "Status", render: (row) => <Badge status={row.status || "Open"} /> },
+  { label: "Priority", render: (row) => <Badge status={row.priority || "Low"} /> },
+  { label: "Notes", render: (row) => row.notes || "—" },
+];
+
+function readKpis(rows, total) {
+  const open = withStatus(rows, "status", "open", "pending", "investigating");
+  const investigating = withStatus(rows, "status", "investigating").length;
+
+  return [
+    { label: "Total disputes", value: total.toLocaleString("en-IN"), Icon: FiShield, note: "Chargebacks and liens" },
+    { label: "Still open", value: open.length, Icon: FiClock, note: `${investigating || "None"} being investigated` },
+    {
+      label: "Urgent",
+      value: withStatus(open, "priority", "high", "critical").length,
+      Icon: FiAlertTriangle,
+      note: "Open with high priority",
+    },
+  ];
+}
+
+const readDetails = (row) => [
+  { label: "Transaction", value: row.transactionId },
+  { label: "Status", value: <Badge status={row.status || "Open"} /> },
+  { label: "Priority", value: <Badge status={row.priority || "Low"} /> },
+  { label: "Notes", value: row.notes },
+];
 
 function ChargebacksLiens() {
-  const [rows, setRows] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  const loadChargebacksLiens = useCallback(async () => {
-    setLoading(true);
-
-    try {
-      const response = await fetchPayinChargebacksLiens();
-      setRows(Array.isArray(response.data) ? response.data : []);
-    } catch (error) {
-      setRows([]);
-      showServerErrorToast(error);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    loadChargebacksLiens();
-  }, [loadChargebacksLiens]);
-
   return (
-    <section>
-      <header className="content-header">
-        <div>
-          <h1>Chargebacks & Liens</h1>
-          <p>Dispute operations with priority tracking and evidence workflow.</p>
-        </div>
-      </header>
-      {loading ? (
-        <p className="table-empty">Loading chargebacks and liens...</p>
-      ) : (
-        <DataTable
-          title="Dispute Queue"
-          rows={rows}
-          columns={[
-            { key: "disputeId", label: "Dispute ID" },
-            { key: "transactionId", label: "Transaction ID" },
-            { key: "reason", label: "Reason" },
-            { key: "status", label: "Status", type: "badge" },
-            { key: "priority", label: "Priority", type: "badge" },
-            { key: "notes", label: "Resolution Notes" },
-          ]}
-          searchableKeys={["disputeId", "transactionId", "reason", "status", "priority"]}
-          filterKey="priority"
-          filterOptions={[
-            { value: "high", label: "High" },
-            { value: "medium", label: "Medium" },
-            { value: "low", label: "Low" },
-          ]}
-        />
-      )}
-      <div className="inline-note">
-        <p>Evidence Upload UI: Enabled in merchant workflow queue (frontend placeholder).</p>
-      </div>
-    </section>
+    <PayinListPage
+      title="Chargebacks and liens"
+      tableTitle="Dispute queue"
+      fetchRows={fetchPayinChargebacksLiens}
+      readKpis={readKpis}
+      idKey="disputeId"
+      leadColumn={LEAD_COLUMN}
+      columns={COLUMNS}
+      readDetails={readDetails}
+      empty={{ Icon: FiShield, title: "No disputes", text: "Chargebacks and liens will show here." }}
+      searchPlaceholder="Search disputes"
+      searchableKeys={SEARCHABLE_KEYS}
+      filterSections={FILTERS}
+    />
   );
 }
 

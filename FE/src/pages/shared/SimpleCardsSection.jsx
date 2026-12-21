@@ -1,6 +1,5 @@
 function SimpleCardsSection({
   title,
-  subtitle,
   cards = [],
   loading = false,
   variant = "page",
@@ -13,15 +12,7 @@ function SimpleCardsSection({
 
   return (
     <Wrapper className={wrapperClass || undefined}>
-      {showHeader ? (
-        <header className={`content-header${actions ? " content-header--with-actions" : ""}`}>
-          <div>
-            <TitleTag>{title}</TitleTag>
-            {subtitle ? <p>{subtitle}</p> : null}
-          </div>
-          {actions}
-        </header>
-      ) : null}
+      {showHeader ? <TitleTag className="ui-visually-hidden">{title}</TitleTag> : null}
       <div className="simple-cards-grid">
         {loading ? (
           <p className="table-empty simple-cards-loading">Loading...</p>
@@ -36,6 +27,7 @@ function SimpleCardsSection({
           <p className="table-empty simple-cards-loading">No data available.</p>
         )}
       </div>
+      {actions}
     </Wrapper>
   );
 }

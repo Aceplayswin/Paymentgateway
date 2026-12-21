@@ -27,17 +27,10 @@ function SettingsLayout({ children }) {
 
   return (
     <section className="settings-page">
-      <header className="content-header">
-        <div>
-          <p className="settings-page__eyebrow">Settings</p>
-          <h1>{activeSection.label}</h1>
-          <p>{activeSection.description}</p>
-        </div>
-      </header>
+      <h1 className="ui-visually-hidden">{activeSection.label} settings</h1>
 
       <div className="settings-page__body">
         <aside className="settings-sidebar">
-          <p className="settings-sidebar__label">Menu</p>
           <nav className="settings-nav" aria-label="Settings navigation">
             {SETTINGS_NAV.map((item) => {
               const Icon = item.icon;

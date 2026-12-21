@@ -1,0 +1,109 @@
+/* Landing page on small screens: everything is centred. Loaded last, after the section styles.
+   Only the FAQ questions and the contact form fields stay left-aligned, because they are read and typed from the left. */
+
+/* One column up to 1024px, so the heading sits in the middle like the other sections */
+@media (max-width: 1024px) {
+  .landing-site .coverage-copy .section-heading {
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .landing-site .coverage-copy .section-heading p {
+    margin-inline: auto;
+  }
+
+  .landing-site .checkout-cta {
+    align-self: center;
+  }
+
+  .landing-site .footer-grid {
+    text-align: center;
+  }
+
+  .landing-site .footer-brand-column {
+    align-items: center;
+  }
+}
+
+@media (max-width: 599px) {
+  /* Cards: icon on top, text below, all centred */
+  .landing-site .feature-card,
+  .landing-site .method-card,
+  .landing-site .pricing-card,
+  .landing-site .security-panel {
+    text-align: center;
+  }
+
+  .landing-site .feature-card {
+    align-items: center;
+  }
+
+  .landing-site .security-cards li,
+  .landing-site .checkout-steps li,
+  .landing-site .coverage-list span,
+  .landing-site .contact-info-item {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-align: center;
+  }
+
+  .landing-site .checkout-cta {
+    align-self: stretch;
+  }
+
+  /* Contact cards: two per row, like the other short cards */
+  .landing-site .contact-info {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .landing-site .contact-info-item {
+    padding: 16px 8px;
+  }
+
+  .landing-site .contact-info-item a,
+  .landing-site .contact-info-item p {
+    font-size: 0.8125rem;
+  }
+
+  /* Pricing: the list is centred as a block, so its check marks still line up */
+  .landing-site .pricing-card ul {
+    width: fit-content;
+    margin-inline: auto;
+    text-align: left;
+  }
+
+  .landing-site .plan-badge {
+    position: static;
+    align-self: center;
+    margin-bottom: 10px;
+  }
+
+  /* The fifth link group sits in the middle of the last row */
+  .landing-site .footer-grid > div:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 600px) and (max-width: 768px) {
+  .landing-site .footer-grid {
+    column-gap: 8px;
+  }
+
+  .landing-site .footer-grid a {
+    font-size: 0.8125rem;
+  }
+}
+
+@media (max-width: 359px) {
+  .landing-site .contact-info-item {
+    padding-inline: 4px;
+  }
+
+  .landing-site .contact-info-item a,
+  .landing-site .contact-info-item p {
+    font-size: 0.6875rem;
+  }
+}

@@ -1,0 +1,459 @@
+/* Payment brand marks */
+.pay-logo {
+  display: block;
+  width: auto;
+  height: 28px;
+  font-family: var(--font);
+}
+
+/* Payment methods: one tile per method, all the same size */
+.method-card .method-desc {
+  margin-top: 6px;
+}
+
+.method-tiles {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: minmax(112px, 1fr);
+  gap: 14px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.method-tiles li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 14px 8px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--section);
+  color: var(--text);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.method-tiles__mark {
+  display: grid;
+  place-items: center;
+  height: 30px;
+  color: var(--brand-text);
+}
+
+.method-tiles .pay-logo {
+  color: var(--text);
+}
+
+:root[data-theme="dark"] .method-tiles {
+  --visa-logo: #ffffff;
+}
+
+/* Checkout: graphic on the left, text on the right, both the same height */
+.coverage-grid.checkout-grid {
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+}
+
+.checkout-steps {
+  display: grid;
+  flex: 1;
+  grid-auto-rows: 1fr;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.checkout-steps li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+}
+
+.checkout-steps__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--brand);
+  color: #ffffff;
+}
+
+.checkout-steps__text {
+  display: grid;
+  gap: 2px;
+  color: var(--secondary-text);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.checkout-steps__text strong {
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.checkout-cta {
+  align-self: flex-start;
+}
+
+/* Blue stage: the customer's iPhone, with the payment's journey beside it */
+.checkout-stage {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 24px;
+  padding: 28px;
+  border-radius: var(--radius-lg);
+  background:
+    repeating-radial-gradient(circle at 34% 50%, transparent 0 108px, rgba(255, 255, 255, 0.13) 108px 109.5px),
+    var(--brand);
+  box-shadow: var(--soft-shadow);
+}
+
+/* The checkout app on the phone */
+.pay-app small {
+  color: var(--app-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.pay-app__nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 1rem;
+}
+
+.pay-app__nav svg:last-child {
+  color: #10b981;
+}
+
+.pay-app__order {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--brand);
+  color: #ffffff;
+}
+
+.pay-app__store {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #2563eb;
+}
+
+.pay-app__name {
+  display: grid;
+  font-size: 0.875rem;
+}
+
+.pay-app__name b {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.pay-app__name small {
+  color: #dbeafe;
+}
+
+.pay-app__order strong {
+  margin-left: auto;
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.pay-app__qr {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 0;
+  border: 1px solid var(--app-line);
+  border-radius: 18px;
+  background: var(--app-card);
+}
+
+.pay-app__qr span {
+  padding: 10px;
+  border-radius: 14px;
+  background: #ffffff;
+  outline: 2px solid #2563eb;
+}
+
+.pay-app__qr svg {
+  display: block;
+  width: 126px;
+  height: 126px;
+}
+
+.pay-app__label {
+  font-size: 0.8125rem;
+}
+
+.pay-app__methods {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.pay-app__methods > div {
+  display: grid;
+  gap: 6px;
+  padding: 9px 12px;
+  border: 1.5px solid var(--app-line);
+  border-radius: 14px;
+  background: var(--app-card);
+  font-size: 0.75rem;
+}
+
+.pay-app__methods > .is-active {
+  border-color: #2563eb;
+  background: color-mix(in srgb, #2563eb 9%, var(--app-card));
+}
+
+.pay-app__methods span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 18px;
+  color: #3b82f6;
+}
+
+.pay-app__methods i {
+  width: 14px;
+  height: 14px;
+  margin-left: auto;
+  border: 1.5px solid var(--app-muted);
+  border-radius: 50%;
+}
+
+.pay-app__methods .is-active i {
+  border: 4px solid #2563eb;
+  background: #ffffff;
+}
+
+.pay-app__methods .pay-logo {
+  height: 16px;
+  color: var(--app-text);
+}
+
+.pay-app__methods .pay-logo:nth-last-child(3) {
+  height: 11px;
+}
+
+:root[data-theme="dark"] .pay-app {
+  --visa-logo: #ffffff;
+}
+
+.pay-app__button {
+  display: grid;
+  place-items: center;
+  height: 46px;
+  margin-bottom: 12px;
+  border-radius: 999px;
+  background: var(--brand);
+  color: #ffffff;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+/* Customer, Casypay, bank: joined by a dashed line, as tall as the phone */
+.checkout-flow {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 20px 0;
+  color: #ffffff;
+  line-height: 1.4;
+  list-style: none;
+  text-align: center;
+}
+
+.checkout-flow li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.checkout-flow li:not(:last-child) {
+  flex: 1;
+}
+
+.checkout-flow li:not(:last-child)::after {
+  flex: 1;
+  width: 2px;
+  margin: 14px 0;
+  background: repeating-linear-gradient(#ffffff 0 6px, transparent 6px 12px);
+  background-size: 2px 12px;
+  animation: checkoutFlow 0.9s linear infinite;
+  content: "";
+}
+
+@keyframes checkoutFlow {
+  to {
+    background-position-y: 12px;
+  }
+}
+
+.checkout-flow span {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 10px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #2563eb;
+}
+
+.checkout-flow small {
+  color: #dbeafe;
+  font-size: 0.875rem;
+}
+
+.checkout-flow b {
+  font-size: 1.125rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .checkout-flow li:not(:last-child)::after {
+    animation: none;
+  }
+}
+
+@media (max-width: 1024px) {
+  .coverage-grid.checkout-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .checkout-grid .coverage-copy {
+    order: -1;
+  }
+}
+
+/* Tablet: the two method cards are narrow, so two tiles per row */
+@media (min-width: 600px) and (max-width: 768px) {
+  .method-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 599px) {
+  .method-tiles {
+    grid-auto-rows: minmax(100px, 1fr);
+    gap: 10px;
+  }
+
+  .method-tiles li {
+    padding: 12px 2px;
+    font-size: 0.75rem;
+  }
+
+  .method-tiles .pay-logo {
+    height: 24px;
+  }
+
+  .checkout-stage {
+    gap: 20px;
+    padding: 16px 12px;
+  }
+
+  /* The journey moves under the phone, left to right */
+  .checkout-stage {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+
+  .checkout-stage .iphone {
+    width: min(316px, 100%);
+  }
+
+  .checkout-flow {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    padding: 0;
+  }
+
+  .checkout-flow li {
+    position: relative;
+  }
+
+  .checkout-flow li:not(:last-child)::after {
+    position: absolute;
+    top: 23px;
+    left: calc(50% + 30px);
+    width: calc(100% - 60px);
+    height: 2px;
+    margin: 0;
+    background: repeating-linear-gradient(90deg, #ffffff 0 6px, transparent 6px 12px);
+    animation: none;
+  }
+
+  .checkout-flow span {
+    width: 48px;
+    height: 48px;
+    margin-bottom: 8px;
+  }
+
+  .checkout-flow small {
+    font-size: 0.8125rem;
+  }
+
+  .checkout-flow b {
+    font-size: 0.9375rem;
+  }
+
+  .checkout-cta {
+    align-self: stretch;
+  }
+}
+
+@media (max-width: 359px) {
+  .pay-app__store {
+    display: none;
+  }
+
+  .checkout-stage .iphone__status {
+    grid-template-columns: 1fr 72px 1fr;
+    padding-inline: 12px;
+  }
+
+  .method-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1025px) and (max-width: 1180px) {
+  .coverage-grid.checkout-grid {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  }
+
+  .checkout-stage {
+    gap: 16px;
+    padding: 24px 20px;
+  }
+}

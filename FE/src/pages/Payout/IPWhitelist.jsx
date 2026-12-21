@@ -27,28 +27,25 @@ function IPWhitelist() {
 
   return (
     <section>
-      <header className="content-header content-header--with-actions">
-        <div>
-          <h1>IP Whitelist</h1>
-          <p>Manage trusted payout API source IP addresses and access status.</p>
-        </div>
-        <div className="header-actions">
-          <button type="button" className="outline-btn">
-            Add IP
-          </button>
-          <button type="button" className="outline-btn">
-            Delete IP
-          </button>
-          <button type="button" className="outline-btn">
-            Enable / Disable
-          </button>
-        </div>
-      </header>
+      <h1 className="ui-visually-hidden">IP whitelist</h1>
       {loading ? (
         <p className="table-empty">Loading IP whitelist...</p>
       ) : (
         <DataTable
           title="Allowed IP Addresses"
+          actions={
+            <>
+              <button type="button" className="outline-btn">
+                Add IP
+              </button>
+              <button type="button" className="outline-btn">
+                Delete IP
+              </button>
+              <button type="button" className="outline-btn">
+                Enable / Disable
+              </button>
+            </>
+          }
           rows={rows}
           columns={[
             { key: "ip", label: "Allowed IP" },

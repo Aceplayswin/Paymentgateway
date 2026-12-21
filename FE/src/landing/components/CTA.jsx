@@ -16,7 +16,7 @@ export default function CTA() {
             faster.
           </p>
         </div>
-        <div className="hero-actions">
+        <div className="cta-actions">
           {loggedIn ? (
             <Link className="btn btn-light" to={dashboardPath}>Go to Dashboard</Link>
           ) : (

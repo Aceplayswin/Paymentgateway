@@ -74,11 +74,18 @@ export function upsertAdminNotification(notification) {
 
   if (index >= 0) {
     const existing = store[index];
-    store[index] = {
+    const updated = {
       ...nextItem,
       read: existing.read,
       createdAt: existing.createdAt || nextItem.createdAt,
     };
+
+    // Nothing changed: do not write or tell the listeners.
+    if (JSON.stringify(updated) === JSON.stringify(existing)) {
+      return existing;
+    }
+
+    store[index] = updated;
   } else {
     store.unshift(nextItem);
   }

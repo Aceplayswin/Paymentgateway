@@ -11,7 +11,7 @@ function AppToaster() {
           color: "#e8efff",
           border: "1px solid rgba(149, 187, 255, 0.34)",
           borderRadius: "12px",
-          fontSize: "0.9rem",
+          fontSize: "0.875rem",
           boxShadow: "0 18px 45px rgba(16, 36, 88, 0.38)",
         },
         success: {

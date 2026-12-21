@@ -39,23 +39,18 @@ function Ledger() {
 
   return (
     <section>
-      <header className="content-header content-header--with-actions">
-        <div>
-          <h1>Ledger</h1>
-          <p>Track debit and credit entries with reference and balance snapshots.</p>
-        </div>
-        <div className="header-actions">
-          <button type="button" className="outline-btn">
-            <FiDownload />
-            Download Ledger
-          </button>
-        </div>
-      </header>
+      <h1 className="ui-visually-hidden">Ledger</h1>
       {loading ? (
         <p className="table-empty">Loading ledger entries...</p>
       ) : (
         <DataTable
           title="Ledger Entries"
+          actions={
+            <button type="button" className="outline-btn">
+              <FiDownload />
+              Download Ledger
+            </button>
+          }
           rows={rows}
           columns={tableColumns}
           searchableKeys={["entryId", "type", "referenceId", "timestamp", "merchant"]}

@@ -1,66 +1,78 @@
-import { useCallback, useEffect, useState } from "react";
-import DataTable from "../../components/DataTable";
+import { FiAlertTriangle, FiClock, FiMessageSquare } from "react-icons/fi";
+import Badge from "../../components/Badge";
 import { fetchPayinComplaints } from "../../Api";
 import { getUserRole } from "../../utils/authStorage";
-import { showServerErrorToast } from "../../utils/toast";
+import { buildFilterSections } from "../../utils/filterUtils";
+import { LeadCell } from "../Merchant/MerchantParts";
+import { withStatus } from "./payinFormat";
+import { PayinListPage } from "./PayinParts";
+
+const FILTERS = buildFilterSections({
+  filterKey: "status",
+  filterOptions: [
+    { value: "open", label: "Open" },
+    { value: "investigating", label: "Investigating" },
+    { value: "closed", label: "Closed" },
+  ],
+});
+const SEARCHABLE_KEYS = ["complaintId", "merchant", "issueType", "priority", "status"];
+
+const LEAD_COLUMN = {
+  label: "Complaint",
+  render: (row) => <LeadCell title={row.issueType || "Complaint"} sub={row.complaintId} Icon={FiMessageSquare} />,
+};
+
+function readKpis(rows, total) {
+  const open = withStatus(rows, "status", "open", "investigating");
+  const investigating = withStatus(rows, "status", "investigating").length;
+  const closed = withStatus(rows, "status", "closed").length;
+
+  return [
+    {
+      label: "Total complaints",
+      value: total.toLocaleString("en-IN"),
+      Icon: FiMessageSquare,
+      note: `${closed || "None"} closed`,
+    },
+    { label: "Still open", value: open.length, Icon: FiClock, note: `${investigating || "None"} being investigated` },
+    {
+      label: "Urgent",
+      value: withStatus(open, "priority", "high", "critical").length,
+      Icon: FiAlertTriangle,
+      note: "Open with high priority",
+    },
+  ];
+}
 
 function Complaints() {
-  const isHoldingAdminRole = getUserRole() === "admin";
-  const [rows, setRows] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  const loadComplaints = useCallback(async () => {
-    setLoading(true);
-
-    try {
-      const response = await fetchPayinComplaints();
-      setRows(Array.isArray(response.data) ? response.data : []);
-    } catch (error) {
-      setRows([]);
-      showServerErrorToast(error);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    loadComplaints();
-  }, [loadComplaints]);
-
-  const tableColumns = [
-    { key: "complaintId", label: "Complaint ID" },
-    isHoldingAdminRole ? { key: "merchant", label: "Merchant" } : null,
-    { key: "issueType", label: "Issue Type" },
-    { key: "priority", label: "Priority", type: "badge" },
-    { key: "status", label: "Status", type: "badge" },
-    { key: "timeline", label: "Timeline" },
-  ].filter(Boolean);
+  const isAdmin = getUserRole() === "admin";
 
   return (
-    <section>
-      <header className="content-header">
-        <div>
-          <h1>Complaints</h1>
-          <p>Issue tracking with priority tags, status, and event timelines.</p>
-        </div>
-      </header>
-      {loading ? (
-        <p className="table-empty">Loading complaints...</p>
-      ) : (
-        <DataTable
-          title="Complaint Tracker"
-          rows={rows}
-          columns={tableColumns}
-          searchableKeys={["complaintId", "merchant", "issueType", "priority", "status"]}
-          filterKey="status"
-          filterOptions={[
-            { value: "open", label: "Open" },
-            { value: "investigating", label: "Investigating" },
-            { value: "closed", label: "Closed" },
-          ]}
-        />
-      )}
-    </section>
+    <PayinListPage
+      title="Complaints"
+      tableTitle="Complaint tracker"
+      fetchRows={fetchPayinComplaints}
+      readKpis={readKpis}
+      idKey="complaintId"
+      leadColumn={LEAD_COLUMN}
+      columns={[
+        ...(isAdmin ? [{ label: "Merchant", render: (row) => row.merchant || "—" }] : []),
+        { label: "Priority", render: (row) => <Badge status={row.priority || "Low"} /> },
+        { label: "Status", render: (row) => <Badge status={row.status || "Open"} /> },
+        { label: "Timeline", render: (row) => row.timeline || "—" },
+      ]}
+      readDetails={(row) => [
+        ...(isAdmin ? [{ label: "Merchant", value: row.merchant }] : []),
+        { label: "Transaction", value: row.transactionId },
+        { label: "Priority", value: <Badge status={row.priority || "Low"} /> },
+        { label: "Status", value: <Badge status={row.status || "Open"} /> },
+        { label: "Timeline", value: row.timeline },
+      ]}
+      empty={{ Icon: FiMessageSquare, title: "No complaints", text: "Customer complaints will show here." }}
+      searchPlaceholder="Search complaints"
+      searchableKeys={SEARCHABLE_KEYS}
+      filterSections={FILTERS}
+    />
   );
 }
 

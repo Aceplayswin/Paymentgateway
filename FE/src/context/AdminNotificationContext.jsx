@@ -83,17 +83,23 @@ export function AdminNotificationProvider({ children }) {
     refresh();
     const interval = window.setInterval(refresh, 30000);
     const handleFocus = () => refresh();
-    const handleChange = () => refresh();
+    const handleSourceChange = () => refresh();
+    // Only re-read the stored list here. Calling refresh would loop, because it sends this event.
+    const handleStoredChange = () => {
+      if (getUserRole() === "admin") {
+        setNotifications(getAdminNotifications());
+      }
+    };
 
     window.addEventListener("focus", handleFocus);
-    window.addEventListener("paygate-notifications-changed", handleChange);
-    window.addEventListener(ONBOARDING_CHANGED_EVENT, handleChange);
+    window.addEventListener("paygate-notifications-changed", handleStoredChange);
+    window.addEventListener(ONBOARDING_CHANGED_EVENT, handleSourceChange);
 
     return () => {
       window.clearInterval(interval);
       window.removeEventListener("focus", handleFocus);
-      window.removeEventListener("paygate-notifications-changed", handleChange);
-      window.removeEventListener(ONBOARDING_CHANGED_EVENT, handleChange);
+      window.removeEventListener("paygate-notifications-changed", handleStoredChange);
+      window.removeEventListener(ONBOARDING_CHANGED_EVENT, handleSourceChange);
     };
   }, [refresh]);
 

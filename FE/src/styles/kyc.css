@@ -22,7 +22,7 @@
   background: linear-gradient(135deg, rgba(96, 165, 250, 0.25), rgba(37, 99, 235, 0.45));
   border: 1px solid rgba(96, 165, 250, 0.35);
   color: var(--ob-link);
-  font-size: 1.5rem;
+  font-size: var(--fs-xl);
   box-shadow: 0 8px 24px rgba(37, 99, 235, 0.18);
 }
 
@@ -33,7 +33,7 @@
 
 .kyc-page-header h1 {
   margin: 12px 0 10px;
-  font-size: clamp(1.55rem, 4vw, 2rem);
+  font-size: var(--fs-2xl);
   font-weight: 800;
   letter-spacing: -0.02em;
   color: var(--ob-text-strong);
@@ -43,7 +43,7 @@
   max-width: 560px;
   margin: 0 auto;
   line-height: 1.65;
-  font-size: 0.92rem;
+  font-size: var(--fs-base);
 }
 
 .kyc-draft-status {
@@ -55,7 +55,7 @@
   border-radius: 999px;
   border: 1px solid var(--ob-field-border);
   background: var(--ob-hover-bg);
-  font-size: 0.8rem;
+  font-size: var(--fs-xs);
   font-weight: 500;
   color: var(--ob-text-soft);
 }
@@ -111,7 +111,7 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  font-size: 0.88rem;
+  font-size: var(--fs-sm);
   font-weight: 700;
   border: 2px solid var(--ob-field-border);
   background: var(--ob-card-bg);
@@ -140,7 +140,7 @@
 }
 
 .onboarding-shell .kyc-step-label {
-  font-size: 0.74rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
   line-height: 1.3;
   text-align: center;
@@ -192,7 +192,7 @@
   background: linear-gradient(135deg, rgba(96, 165, 250, 0.2), rgba(37, 99, 235, 0.28));
   border: 1px solid rgba(37, 99, 235, 0.35);
   color: var(--ob-link);
-  font-size: 0.72rem;
+  font-size: var(--fs-xs);
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -204,7 +204,7 @@
 
 .kyc-section-card__head h2 {
   margin: 0;
-  font-size: 1.12rem;
+  font-size: var(--fs-lg);
   font-weight: 700;
   color: var(--ob-text-strong);
 }
@@ -240,7 +240,7 @@
 .onboarding-shell .field-label,
 .onboarding-shell .kyc-field-label {
   margin-bottom: 0;
-  font-size: 0.8125rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   letter-spacing: 0.015em;
   color: var(--ob-text-soft);
@@ -254,7 +254,7 @@
   height: auto;
   padding: 11px 14px;
   line-height: 1.45;
-  font-size: 0.9375rem;
+  font-size: var(--fs-base);
   border-radius: 12px;
   border: 1.5px solid var(--ob-field-border);
   background: var(--ob-field-bg);
@@ -322,7 +322,7 @@
   align-items: center;
   gap: 8px;
   color: var(--ob-text-soft);
-  font-size: 0.875rem;
+  font-size: var(--fs-sm);
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -339,14 +339,14 @@
 .kyc-subsection-hint {
   margin: 8px 0 0;
   color: var(--ob-text-soft);
-  font-size: 0.875rem;
+  font-size: var(--fs-sm);
   line-height: 1.5;
 }
 
 .file-upload-hint {
   margin: -4px 0 0;
   color: var(--ob-text-soft);
-  font-size: 0.75rem;
+  font-size: var(--fs-xs);
   line-height: 1.45;
 }
 
@@ -517,14 +517,14 @@
   }
 
   .onboarding-shell .kyc-step-label {
-    font-size: 0.65rem;
+    font-size: var(--fs-2xs);
     max-width: 56px;
   }
 
   .onboarding-shell .kyc-step-number {
     width: 32px;
     height: 32px;
-    font-size: 0.8rem;
+    font-size: var(--fs-xs);
   }
 
   .onboarding-shell .kyc-step-number svg {

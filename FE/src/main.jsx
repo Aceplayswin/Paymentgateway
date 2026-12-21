@@ -4,6 +4,8 @@ import { BrowserRouter } from 'react-router-dom'
 import { ThemeProvider } from './context/ThemeProvider'
 import { applyTheme, getStoredTheme } from './utils/theme'
 import './index.css'
+import './styles/ui.css'
+import './styles/sidebar.css'
 import App from './App.jsx'
 
 applyTheme(getStoredTheme())

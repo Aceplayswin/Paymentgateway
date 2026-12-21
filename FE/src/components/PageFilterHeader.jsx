@@ -4,7 +4,9 @@ import FilterLayout from "./FilterLayout";
 import FilterPanel from "./FilterPanel";
 import { countActiveFilters, createEmptyFilters } from "../utils/filterUtils";
 
-function PageFilterHeader({ title, subtitle, filterSections = [], onApplyFilters, children = null }) {
+// Filter panel for a page. The page has no title row, so it receives the Filter button
+// as an argument and puts it in one of its cards.
+function PageFilterHeader({ title, filterSections = [], onApplyFilters, children }) {
   const emptyFilters = useMemo(() => createEmptyFilters(filterSections), [filterSections]);
   const [appliedFilters, setAppliedFilters] = useState(emptyFilters);
   const [draftFilters, setDraftFilters] = useState(emptyFilters);
@@ -35,14 +37,20 @@ function PageFilterHeader({ title, subtitle, filterSections = [], onApplyFilters
 
   if (!filterSections.length) {
     return (
-      <header className="content-header">
-        <div>
-          <h1>{title}</h1>
-          <p>{subtitle}</p>
-        </div>
-      </header>
+      <>
+        {title ? <h1 className="ui-visually-hidden">{title}</h1> : null}
+        {children(null)}
+      </>
     );
   }
+
+  const filterButton = (
+    <button type="button" className="filter-btn filter-btn--header" onClick={openFilterPanel}>
+      <FiFilter />
+      Filter
+      {activeFilterCount ? <span className="filter-btn__count">{activeFilterCount}</span> : null}
+    </button>
+  );
 
   return (
     <FilterLayout
@@ -61,18 +69,8 @@ function PageFilterHeader({ title, subtitle, filterSections = [], onApplyFilters
         />
       }
     >
-      <header className="content-header content-header--with-actions">
-        <div>
-          <h1>{title}</h1>
-          <p>{subtitle}</p>
-        </div>
-        <button type="button" className="filter-btn filter-btn--header" onClick={openFilterPanel}>
-          <FiFilter />
-          Filter
-          {activeFilterCount ? <span className="filter-btn__count">{activeFilterCount}</span> : null}
-        </button>
-      </header>
-      {children}
+      {title ? <h1 className="ui-visually-hidden">{title}</h1> : null}
+      <div className="page-stack">{children(filterButton)}</div>
     </FilterLayout>
   );
 }

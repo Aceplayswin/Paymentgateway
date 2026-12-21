@@ -1,49 +1,56 @@
 import { useCallback, useEffect, useState } from "react";
-import {
-  ResponsiveContainer,
-  BarChart,
-  Bar,
-  LineChart,
-  Line,
-  CartesianGrid,
-  XAxis,
-  YAxis,
-  Tooltip,
-} from "recharts";
-import ChartCard from "../../components/ChartCard";
+import { Landmark } from "lucide-react";
+import { FiActivity, FiBarChart2, FiCalendar, FiCreditCard, FiPieChart, FiSunrise, FiTrendingUp, FiUsers } from "react-icons/fi";
 import PageFilterHeader from "../../components/PageFilterHeader";
-import { useTheme } from "../../context/ThemeProvider";
-import { getChartTheme } from "../../utils/chartTheme";
 import { fetchReportsSummary } from "../../Api";
+import { getUserRole } from "../../utils/authStorage";
 import { reportFilterSections } from "../../utils/filterPresets";
 import { showServerErrorToast } from "../../utils/toast";
-import SimpleCardsSection from "../shared/SimpleCardsSection";
+import { EmptyState, LinkList, Panel } from "../Dashboard/DashboardParts";
+import { lastMonths, toRupee } from "../Dashboard/dashboardFormat";
+import { MerchantPage } from "../Merchant/MerchantParts";
+import { LoadError, LoadingBlock, PaymentMix, RevenueChart, VolumeChart } from "./PayinCharts";
+import { readSales } from "./payinFormat";
+
+const REPORT_LINKS = [
+  { label: "Transactions", note: "Every payment and its status", to: "/payin/transactions", Icon: FiCreditCard },
+  { label: "Settlements", note: "Money sent to the bank", to: "/payin/settlements", Icon: Landmark },
+  { label: "Sales", note: "Sales and payment methods", to: "/payin/sales-report", Icon: FiTrendingUp },
+];
+const ADMIN_LINKS = [
+  ...REPORT_LINKS,
+  { label: "Merchants", note: "Accounts, approval and KYC", to: "/merchant/all", Icon: FiUsers },
+];
+const MERCHANT_LINKS = [
+  ...REPORT_LINKS,
+  { label: "Summary", note: "Success rate and latest payments", to: "/payin/summary", Icon: FiPieChart },
+];
+
+const NO_DATA = { cards: [], volume: [], months: [] };
 
 function Reports() {
-  const { isLight } = useTheme();
-  const chartTheme = getChartTheme(isLight);
-  const [centerCards, setCenterCards] = useState([]);
-  const [salesCards, setSalesCards] = useState([]);
-  const [transactionVolume, setTransactionVolume] = useState([]);
-  const [revenueOverview, setRevenueOverview] = useState([]);
+  const [{ cards, volume, months }, setReport] = useState(NO_DATA);
   const [loading, setLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState("");
 
   const loadReportsSummary = useCallback(async () => {
     setLoading(true);
+    setErrorMessage("");
 
     try {
-      const response = await fetchReportsSummary();
-      const data = response.data || {};
-
-      setCenterCards(data.center?.cards || []);
-      setSalesCards(data.sales?.cards || []);
-      setTransactionVolume(data.sales?.chart?.transactionVolume || []);
-      setRevenueOverview(data.merchant?.chart?.revenueOverview || []);
+      const { data } = await fetchReportsSummary();
+      const revenue = (data?.merchant?.chart?.revenueOverview || []).map((row) => ({
+        month: row.name,
+        amount: row.revenue,
+      }));
+      setReport({
+        cards: data?.sales?.cards || [],
+        volume: data?.sales?.chart?.transactionVolume || [],
+        months: lastMonths(revenue),
+      });
     } catch (error) {
-      setCenterCards([]);
-      setSalesCards([]);
-      setTransactionVolume([]);
-      setRevenueOverview([]);
+      setReport(NO_DATA);
+      setErrorMessage(error.data?.message || "Unable to load the reports.");
       showServerErrorToast(error);
     } finally {
       setLoading(false);
@@ -54,60 +61,61 @@ function Reports() {
     loadReportsSummary();
   }, [loadReportsSummary]);
 
+  const sales = readSales(cards);
+  const ready = cards.length > 0;
+  const kpis = [
+    { label: "Sales today", value: sales.today, Icon: FiSunrise, note: "Successful payments" },
+    { label: "Weekly sales", value: sales.week, Icon: FiCalendar, note: "Last 7 days" },
+    { label: "Monthly sales", value: sales.month, Icon: FiBarChart2, note: "Last 30 days" },
+  ].map((kpi) => ({
+    ...kpi,
+    value: toRupee(kpi.value) || "–",
+    note: ready ? kpi.note : loading ? "Loading" : "Could not load",
+  }));
+
+  let revenueContent = <LoadingBlock />;
+  let volumeContent = <LoadingBlock />;
+  let mixContent = <LoadingBlock />;
+  if (errorMessage) {
+    revenueContent = <LoadError message={errorMessage} onRetry={loadReportsSummary} />;
+    volumeContent = <EmptyState Icon={FiActivity} title="Could not load" text="The payment volume is not available now." />;
+    mixContent = (
+      <EmptyState Icon={FiCreditCard} title="Could not load" text="The payment methods are not available now." />
+    );
+  } else if (!loading) {
+    revenueContent = <RevenueChart months={months} />;
+    volumeContent = <VolumeChart volume={volume} />;
+    mixContent = <PaymentMix text={sales.mix} />;
+  }
+
   return (
-    <section>
-      <PageFilterHeader
-        title="Reports Summary"
-        subtitle="Unified view of report center, sales, and merchant analytics."
-        filterSections={reportFilterSections}
-      >
-        {loading ? (
-          <p className="table-empty">Loading reports summary...</p>
-        ) : (
-          <>
-            <SimpleCardsSection
-              variant="subsection"
-              title="Report Center"
-              subtitle="Generate transaction, settlement, revenue, and merchant reports."
-              cards={centerCards}
+    <MerchantPage title="Reports" loading={loading} kpis={kpis}>
+      <PageFilterHeader filterSections={reportFilterSections}>
+        {(filterButton) => (
+          <div className="dash-grid payin-panels payin-panels--rows">
+            <Panel
+              className="dash-panel--wide"
+              title="Revenue"
+              subtitle="Successful payments per month"
+              actions={filterButton}
+            >
+              {revenueContent}
+            </Panel>
+            <LinkList
+              title="All reports"
+              subtitle="Open a report for the details"
+              items={getUserRole() === "admin" ? ADMIN_LINKS : MERCHANT_LINKS}
             />
-
-            <SimpleCardsSection
-              variant="subsection"
-              title="Sales Overview"
-              subtitle="Key sales metrics for the selected period."
-              cards={salesCards}
-            />
-
-            <div className="charts-grid">
-              <ChartCard title="Revenue Analytics" subtitle="Daily transaction volume insights">
-                <ResponsiveContainer width="100%" height={280}>
-                  <BarChart data={transactionVolume}>
-                    <CartesianGrid strokeDasharray="3 3" stroke={chartTheme.grid} />
-                    <XAxis dataKey="day" stroke={chartTheme.axis} />
-                    <YAxis stroke={chartTheme.axis} />
-                    <Tooltip contentStyle={chartTheme.tooltipStyle} />
-                    <Bar dataKey="volume" fill="#7C3AED" radius={[8, 8, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </ChartCard>
-
-              <ChartCard title="Merchant Revenue Report" subtitle="Performance and growth analytics">
-                <ResponsiveContainer width="100%" height={280}>
-                  <LineChart data={revenueOverview}>
-                    <CartesianGrid strokeDasharray="3 3" stroke={chartTheme.grid} />
-                    <XAxis dataKey="name" stroke={chartTheme.axis} />
-                    <YAxis stroke={chartTheme.axis} />
-                    <Tooltip contentStyle={chartTheme.tooltipStyle} />
-                    <Line type="monotone" dataKey="revenue" stroke="#2563EB" strokeWidth={3} />
-                  </LineChart>
-                </ResponsiveContainer>
-              </ChartCard>
-            </div>
-          </>
+            <Panel className="dash-panel--wide" title="Payment volume" subtitle="Payments per day, last 7 days">
+              {volumeContent}
+            </Panel>
+            <Panel className="dash-panel--side" title="Payment methods" subtitle="Share of successful payments">
+              {mixContent}
+            </Panel>
+          </div>
         )}
       </PageFilterHeader>
-    </section>
+    </MerchantPage>
   );
 }
 

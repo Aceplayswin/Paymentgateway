@@ -1,0 +1,327 @@
+/* Casypay UI kit: shared tokens and controls for the redesign.
+   Every redesigned page uses these. Do not restyle a control per page. */
+
+:root {
+  --ui-font: var(--app-font);
+
+  /* Spacing: 4px base */
+  --ui-space-1: 4px;
+  --ui-space-2: 8px;
+  --ui-space-3: 12px;
+  --ui-space-4: 16px;
+  --ui-space-6: 24px;
+  --ui-space-8: 32px;
+  --ui-space-12: 48px;
+
+  /* One height for buttons and inputs, one radius for each kind of box */
+  --ui-control-height: 48px;
+  --ui-radius-control: 14px;
+  --ui-radius-card: 20px;
+
+  /* Type */
+  --ui-text-sm: var(--fs-sm);
+  --ui-text-md: var(--fs-base);
+  --ui-text-xl: var(--fs-2xl);
+
+  /* Colour: light. Same palette as the landing page. */
+  --ui-bg: #fafafa;
+  --ui-surface: #ffffff;
+  --ui-text: #0f172a;
+  --ui-text-muted: #475569;
+  --ui-line: rgba(59, 130, 246, 0.16);
+  --ui-field-bg: #ffffff;
+  --ui-field-line: #8797ad;
+  --ui-hover: #eff6ff;
+  --ui-brand: #2563eb;
+  --ui-brand-hover: #1d4ed8;
+  --ui-brand-text: #2563eb;
+  --ui-on-brand: #ffffff;
+  --ui-link: #2563eb;
+  --ui-focus: #3b82f6;
+  --ui-shadow: 0 24px 60px rgba(59, 130, 246, 0.12);
+  --ui-shadow-btn: 0 10px 25px rgba(59, 130, 246, 0.3);
+  --ui-glow-1: rgba(59, 130, 246, 0.12);
+  --ui-glow-2: rgba(59, 130, 246, 0.12);
+  --ui-danger: #b42318;
+  --ui-danger-bg: #fef3f2;
+  --ui-success: #05603a;
+  --ui-success-bg: #ecfdf3;
+}
+
+:root[data-theme="dark"] {
+  --ui-bg: #070d19;
+  --ui-surface: #0d1528;
+  --ui-text: #f8fafc;
+  --ui-text-muted: #a3b1c6;
+  --ui-line: rgba(96, 165, 250, 0.2);
+  --ui-field-bg: #111c33;
+  --ui-field-line: #62728d;
+  --ui-hover: #1a2743;
+  --ui-brand-text: #60a5fa;
+  --ui-link: #7db1ff;
+  --ui-focus: #60a5fa;
+  --ui-shadow: 0 24px 70px rgba(0, 0, 0, 0.5);
+  --ui-glow-1: rgba(59, 130, 246, 0.16);
+  --ui-glow-2: rgba(59, 130, 246, 0.16);
+  --ui-danger: #ffb4ab;
+  --ui-danger-bg: #3a1a1c;
+  --ui-success: #7ee2b0;
+  --ui-success-bg: #10301f;
+}
+
+/* Buttons */
+.ui-btn,
+.ui-round-btn,
+.ui-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid transparent;
+  border-radius: var(--ui-radius-control);
+  font-family: var(--ui-font);
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.ui-btn {
+  height: var(--ui-control-height);
+  padding: 0 var(--ui-space-6);
+  border-radius: 999px;
+  font-size: var(--ui-text-md);
+  font-weight: 600;
+  text-decoration: none;
+  word-spacing: 0.08em;
+}
+
+.ui-btn--primary {
+  border: 0;
+  background: var(--ui-brand);
+  color: var(--ui-on-brand);
+  box-shadow: var(--ui-shadow-btn);
+}
+
+.ui-btn--primary:hover:not(:disabled) {
+  background: var(--ui-brand-hover);
+  box-shadow: 0 15px 30px rgba(59, 130, 246, 0.45);
+  transform: translateY(-2px);
+}
+
+.ui-btn--secondary,
+.ui-round-btn {
+  border-color: var(--ui-line);
+  background: var(--ui-surface);
+  color: var(--ui-text);
+}
+
+.ui-btn--secondary:hover,
+.ui-round-btn:hover {
+  border-color: var(--ui-focus);
+}
+
+.ui-round-btn {
+  width: var(--ui-control-height);
+  height: var(--ui-control-height);
+  border-radius: 50%;
+}
+
+.ui-btn--block {
+  width: 100%;
+}
+
+.ui-icon-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ui-text-muted);
+}
+
+.ui-icon-btn:hover:not(:disabled) {
+  background: var(--ui-hover);
+  color: var(--ui-text);
+}
+
+.ui-btn:disabled,
+.ui-icon-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* Fields */
+.ui-field {
+  display: grid;
+  gap: var(--ui-space-2);
+}
+
+.ui-label {
+  color: var(--ui-text);
+  font-size: var(--ui-text-sm);
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.ui-input-wrap {
+  position: relative;
+}
+
+.ui-input {
+  display: block;
+  width: 100%;
+  height: var(--ui-control-height);
+  padding: 0 var(--ui-space-4);
+  border: 1px solid var(--ui-field-line);
+  border-radius: var(--ui-radius-control);
+  background: var(--ui-field-bg);
+  color: var(--ui-text);
+  font-family: var(--ui-font);
+  font-size: var(--ui-text-md);
+}
+
+.ui-input:hover:not(:disabled) {
+  border-color: var(--ui-text-muted);
+}
+
+.ui-input:focus {
+  border-color: var(--ui-focus);
+  outline: 1px solid var(--ui-focus);
+}
+
+.ui-input[aria-invalid="true"] {
+  border-color: var(--ui-danger);
+}
+
+.ui-input:disabled {
+  opacity: 0.6;
+}
+
+.ui-input:-webkit-autofill {
+  -webkit-text-fill-color: var(--ui-text);
+  box-shadow: inset 0 0 0 48px var(--ui-field-bg);
+  caret-color: var(--ui-text);
+}
+
+/* Room for the show/hide button on the right and the icon on the left */
+.ui-input-wrap:has(.ui-icon-btn) .ui-input {
+  padding-right: 52px;
+}
+
+.ui-input-icon + .ui-input {
+  padding-left: 44px;
+}
+
+.ui-input-icon {
+  position: absolute;
+  top: 15px;
+  left: 16px;
+  color: var(--ui-text-muted);
+  pointer-events: none;
+}
+
+.ui-input-wrap:focus-within .ui-input-icon {
+  color: var(--ui-link);
+}
+
+.ui-input::placeholder {
+  color: var(--ui-text-muted);
+  opacity: 0.8;
+}
+
+.ui-input-wrap .ui-icon-btn {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+}
+
+.ui-field-error {
+  margin: 0;
+  color: var(--ui-danger);
+  font-size: var(--ui-text-sm);
+  line-height: 20px;
+}
+
+.ui-field-hint {
+  margin: 0;
+  color: var(--ui-text-muted);
+  font-size: var(--ui-text-sm);
+  line-height: 20px;
+}
+
+.ui-check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  color: var(--ui-text);
+  font-size: var(--ui-text-sm);
+  line-height: 24px;
+  cursor: pointer;
+}
+
+.ui-check input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--ui-focus);
+}
+
+:root[data-theme="dark"] .ui-check input {
+  color-scheme: dark;
+}
+
+/* Links and messages */
+.ui-link {
+  color: var(--ui-link);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ui-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ui-alert {
+  margin: 0;
+  padding: var(--ui-space-3) var(--ui-space-4);
+  border-radius: var(--ui-radius-control);
+  font-size: var(--ui-text-sm);
+  line-height: 20px;
+}
+
+.ui-alert--error {
+  background: var(--ui-danger-bg);
+  color: var(--ui-danger);
+}
+
+.ui-alert--success {
+  background: var(--ui-success-bg);
+  color: var(--ui-success);
+}
+
+.ui-btn:focus-visible,
+.ui-icon-btn:focus-visible,
+.ui-round-btn:focus-visible,
+.ui-link:focus-visible,
+.ui-check input:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-btn,
+  .ui-round-btn,
+  .ui-icon-btn {
+    transition: none;
+  }
+}
+
+/* Read by screen readers only */
+.ui-visually-hidden {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

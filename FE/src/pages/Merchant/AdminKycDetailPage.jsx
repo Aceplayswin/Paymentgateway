@@ -1,9 +1,17 @@
 import { useEffect, useState } from "react";
-import { FiArrowLeft, FiCheck, FiX } from "react-icons/fi";
+import { FiArrowLeft, FiCheck, FiFileText, FiX } from "react-icons/fi";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
+import { EmptyState } from "../Dashboard/DashboardParts";
+import { MerchantCell } from "./MerchantParts";
+import { formatDateTime } from "./merchantFormat";
 import KycReviewSummary from "../../components/kyc/KycReviewSummary";
 import { getUserRole } from "../../utils/authStorage";
-import { approveMerchantKyc, fetchMerchantKyc, rejectMerchantKyc } from "../../services/kyc";
+import {
+  approveMerchantKyc,
+  fetchMerchantKyc,
+  fetchSubmittedKycRequests,
+  rejectMerchantKyc,
+} from "../../services/kyc";
 import {
   clearDismissedNotification,
   dismissAdminNotification,
@@ -19,10 +27,25 @@ import {
 import { showServerSuccessToast } from "../../utils/toast";
 import { useAdminNotifications } from "../../context/AdminNotificationContext";
 
+// Notification links carry the merchant's email, but the API looks merchants up by ID.
+async function resolveMerchantId(merchantRef) {
+  if (!merchantRef.includes("@")) {
+    return merchantRef;
+  }
+
+  const response = await fetchSubmittedKycRequests();
+  const request = (response?.data?.requests || []).find(
+    (item) => item.email?.toLowerCase() === merchantRef.toLowerCase(),
+  );
+  if (!request) {
+    throw new Error("No KYC submission found for this merchant.");
+  }
+  return request.merchantId;
+}
+
 function AdminKycDetailPage() {
   const navigate = useNavigate();
-  const { email: encodedMerchantId } = useParams();
-  const merchantId = decodeURIComponent(encodedMerchantId || "");
+  const { merchantId: merchantRef = "" } = useParams();
   const { refresh: refreshNotifications } = useAdminNotifications();
   const [actionLoading, setActionLoading] = useState(false);
   const [record, setRecord] = useState(null);
@@ -33,7 +56,7 @@ function AdminKycDetailPage() {
     const refreshRecord = async () => {
       setLoading(true);
       try {
-        const response = await fetchMerchantKyc(merchantId);
+        const response = await fetchMerchantKyc(await resolveMerchantId(merchantRef));
         if (!cancelled) {
           const kyc = response?.data?.kyc || null;
           const request = response?.data?.request || {};
@@ -62,7 +85,7 @@ function AdminKycDetailPage() {
     return () => {
       cancelled = true;
     };
-  }, [merchantId]);
+  }, [merchantRef]);
 
   if (getUserRole() !== "admin") {
     return <Navigate to="/dashboard" replace />;
@@ -71,29 +94,23 @@ function AdminKycDetailPage() {
   if (loading) {
     return (
       <section>
-        <header className="content-header">
-          <div>
-            <h1>KYC Details</h1>
-            <p>Loading KYC submission...</p>
-          </div>
-        </header>
+        <h1 className="ui-visually-hidden">KYC details</h1>
+        <p className="table-empty">Loading KYC submission...</p>
       </section>
     );
   }
 
   if (!record || !record.kycData) {
     return (
-      <section>
-        <header className="content-header">
-          <div>
-            <h1>KYC Details</h1>
-            <p>No KYC submission found for this merchant.</p>
-          </div>
-        </header>
-        <Link to="/merchant/kyc-requests" className="kyc-btn kyc-btn--ghost">
-          <FiArrowLeft aria-hidden="true" />
-          Back to KYC Requests
-        </Link>
+      <section className="dash-home">
+        <h1 className="ui-visually-hidden">KYC details</h1>
+        <div className="dash-card">
+          <EmptyState Icon={FiFileText} title="No KYC submission found" text="This merchant has not sent KYC documents.">
+            <Link to="/merchant/kyc-requests" className="ui-btn ui-btn--primary">
+              Back to KYC requests
+            </Link>
+          </EmptyState>
+        </div>
       </section>
     );
   }
@@ -161,22 +178,15 @@ function AdminKycDetailPage() {
 
   return (
     <section className="admin-kyc-detail">
-      <header className="content-header">
-        <div>
-          <p className="admin-kyc-detail__eyebrow">Merchant KYC Review</p>
-          <h1>{merchantName}</h1>
-          <p>
-            {record.email}
-            {record.kycSubmittedAt
-              ? ` · Submitted ${new Date(record.kycSubmittedAt).toLocaleString()}`
-              : ""}
-          </p>
-        </div>
+      <h1 className="ui-visually-hidden">KYC review: {merchantName}</h1>
+      <div className="admin-kyc-detail__card admin-kyc-detail__merchant">
+        <MerchantCell merchant={record} />
+        {record.kycSubmittedAt ? <span>Submitted {formatDateTime(record.kycSubmittedAt)}</span> : null}
         <Link to="/merchant/kyc-requests" className="kyc-btn kyc-btn--ghost">
           <FiArrowLeft aria-hidden="true" />
           Back
         </Link>
-      </header>
+      </div>
 
       <div className="admin-kyc-detail__card">
         <KycReviewSummary

@@ -1,0 +1,162 @@
+/* Security: graphic panel on the left, eight equal cards on the right, both the same height */
+.security-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 24px;
+}
+
+.security-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0;
+  overflow: hidden;
+  padding: 28px;
+  border-radius: var(--radius-lg);
+  background: radial-gradient(circle at 50% 38%, #4b83f5, var(--brand) 68%);
+  box-shadow: var(--soft-shadow);
+}
+
+.security-panel h3 {
+  margin: 0 0 8px;
+  color: #ffffff;
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.security-panel p {
+  margin: 0;
+  color: #dbeafe;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+/* 3D render with a transparent background, as wide as the panel */
+.security-panel img {
+  display: block;
+  width: calc(100% + 56px);
+  max-width: none;
+  height: auto;
+  margin: -20px -28px -12px;
+}
+
+.security-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.security-cards li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 108px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+  transition: border-color 0.2s ease;
+}
+
+.security-cards li:hover {
+  border-color: var(--border-hover);
+}
+
+.security-cards__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--brand);
+  color: #ffffff;
+}
+
+.security-cards__text {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  color: var(--secondary-text);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.security-cards__text strong {
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* Tablets: picture and text side by side */
+@media (min-width: 600px) and (max-width: 1024px) {
+  .security-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 20px;
+  }
+
+  .security-panel img {
+    width: calc(100% + 28px);
+    margin: -16px 0 -16px -28px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .security-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 1025px) and (max-width: 1180px) {
+  .security-cards li {
+    padding: 14px 12px;
+  }
+
+  .security-cards__text {
+    font-size: 0.8125rem;
+  }
+
+  .security-cards__text strong {
+    font-size: 0.9375rem;
+  }
+}
+
+/* Phones: compact cards, two per row, with the icon on top */
+@media (max-width: 599px) {
+  .security-panel {
+    padding: 20px 16px;
+  }
+
+  .security-panel img {
+    width: calc(100% + 32px);
+    margin: -12px -16px -4px;
+  }
+
+  .security-cards {
+    gap: 10px;
+  }
+
+  .security-cards li {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    min-height: 0;
+    padding: 14px;
+  }
+
+  .security-cards__text strong {
+    font-size: 0.9375rem;
+  }
+
+  .security-cards__text span {
+    display: none;
+  }
+}

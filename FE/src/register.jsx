@@ -1,10 +1,8 @@
 import { useState } from "react";
-import { FiEye, FiEyeOff } from "react-icons/fi";
+import { FiEye, FiEyeOff, FiLock, FiMail, FiPhone, FiUser } from "react-icons/fi";
 import { Link, useNavigate } from "react-router-dom";
-import AuthPageShell from "./components/auth/AuthPageShell";
-import LoginPromoPanel from "./components/auth/LoginPromoPanel";
+import AuthLegalNote from "./components/auth/AuthLegalNote";
 import { register as registerRequest } from "./services/auth";
-import "./styles/login.css";
 import { savePendingOtpSession } from "./utils/authStorage";
 import {
   EMAIL_ERROR,
@@ -28,12 +26,9 @@ function Register() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const submittedEmail = formData.email.trim().toLowerCase();
-  const isFormReady =
-    formData.firstName.trim() &&
-    formData.lastName.trim() &&
-    validateEmail(submittedEmail) &&
-    formData.mobile.trim() &&
-    validatePassword(formData.password);
+  const emailError = errorMessage === EMAIL_ERROR ? errorMessage : "";
+  const passwordError = errorMessage === PASSWORD_ERROR ? errorMessage : "";
+  const formError = emailError || passwordError ? "" : errorMessage;
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -101,164 +96,168 @@ function Register() {
   };
 
   return (
-    <AuthPageShell>
-      <div className="login-page__layout">
-        <LoginPromoPanel />
+    <>
+      <form className="auth-split__form" onSubmit={handleSubmit} aria-label="Sign up">
+        {formError ? (
+          <p className="ui-alert ui-alert--error" role="alert">
+            {formError}
+          </p>
+        ) : null}
 
-        <section className="login-card login-card--register" aria-label="Signup form">
-          <h2 className="login-card__title">Register your Business now</h2>
-
-          <form className="login-form" onSubmit={handleSubmit}>
-            <div className="login-field-grid">
-              <div>
-                <label className="login-field-label" htmlFor="first-name">
-                  First Name
-                </label>
-                <input
-                  id="first-name"
-                  name="firstName"
-                  type="text"
-                  className="login-field-input"
-                  placeholder="First name"
-                  value={formData.firstName}
-                  onChange={handleChange}
-                  required
-                  disabled={isSubmitting}
-                />
-              </div>
-
-              <div>
-                <label className="login-field-label" htmlFor="last-name">
-                  Last Name
-                </label>
-                <input
-                  id="last-name"
-                  name="lastName"
-                  type="text"
-                  className="login-field-input"
-                  placeholder="Last name"
-                  value={formData.lastName}
-                  onChange={handleChange}
-                  required
-                  disabled={isSubmitting}
-                />
-              </div>
+        <div className="auth-split__pair">
+          <div className="ui-field">
+            <label className="ui-label" htmlFor="first-name">
+              First name
+            </label>
+            <div className="ui-input-wrap">
+              <FiUser className="ui-input-icon" size={18} aria-hidden="true" />
+              <input
+                id="first-name"
+                name="firstName"
+                type="text"
+                className="ui-input"
+                placeholder="First"
+                value={formData.firstName}
+                onChange={handleChange}
+                autoComplete="given-name"
+                required
+                disabled={isSubmitting}
+              />
             </div>
+          </div>
 
-            <div className="login-field-grid">
-              <div>
-                <label className="login-field-label" htmlFor="register-email">
-                  Email ID
-                </label>
-                <input
-                  id="register-email"
-                  name="email"
-                  type="email"
-                  className="login-field-input"
-                  placeholder="Enter Email ID"
-                  value={formData.email}
-                  onChange={handleChange}
-                  required
-                  disabled={isSubmitting}
-                />
-              </div>
-
-              <div>
-                <label className="login-field-label" htmlFor="register-mobile">
-                  Phone Number
-                </label>
-                <input
-                  id="register-mobile"
-                  name="mobile"
-                  type="tel"
-                  className="login-field-input"
-                  placeholder="+91 XXXXXXXXXX"
-                  value={formData.mobile}
-                  onChange={handleChange}
-                  required
-                  disabled={isSubmitting}
-                />
-              </div>
+          <div className="ui-field">
+            <label className="ui-label" htmlFor="last-name">
+              Last name
+            </label>
+            <div className="ui-input-wrap">
+              <FiUser className="ui-input-icon" size={18} aria-hidden="true" />
+              <input
+                id="last-name"
+                name="lastName"
+                type="text"
+                className="ui-input"
+                placeholder="Last"
+                value={formData.lastName}
+                onChange={handleChange}
+                autoComplete="family-name"
+                required
+                disabled={isSubmitting}
+              />
             </div>
+          </div>
+        </div>
 
-            <div>
-              <label className="login-field-label" htmlFor="register-password">
-                Password
-              </label>
-              <div className="login-password-wrap">
-                <input
-                  id="register-password"
-                  name="password"
-                  type={showPassword ? "text" : "password"}
-                  className="login-field-input"
-                  placeholder="Create password"
-                  value={formData.password}
-                  onChange={handleChange}
-                  required
-                  disabled={isSubmitting}
-                />
-                <button
-                  type="button"
-                  className="login-icon-btn"
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                  onClick={() => setShowPassword((previous) => !previous)}
-                  disabled={isSubmitting}
-                >
-                  {showPassword ? <FiEyeOff aria-hidden="true" /> : <FiEye aria-hidden="true" />}
-                </button>
-              </div>
-              <p className="login-field-hint">Minimum 8 characters with letters and numbers.</p>
+        <div className="auth-split__pair auth-split__pair--stack">
+          <div className="ui-field">
+            <label className="ui-label" htmlFor="register-email">
+              Email
+            </label>
+            <div className="ui-input-wrap">
+              <FiMail className="ui-input-icon" size={18} aria-hidden="true" />
+              <input
+                id="register-email"
+                name="email"
+                type="email"
+                className="ui-input"
+                placeholder="you@company.com"
+                value={formData.email}
+                onChange={handleChange}
+                autoComplete="email"
+                aria-invalid={Boolean(emailError)}
+                aria-describedby={emailError ? "register-email-error" : undefined}
+                required
+                disabled={isSubmitting}
+              />
             </div>
+            {emailError ? (
+              <p className="ui-field-error" id="register-email-error" role="alert">
+                {emailError}
+              </p>
+            ) : null}
+          </div>
 
-            <div className="login-form-row login-form-row--placeholder" aria-hidden="true">
-              <span>Placeholder</span>
+          <div className="ui-field">
+            <label className="ui-label" htmlFor="register-mobile">
+              Phone number
+            </label>
+            <div className="ui-input-wrap">
+              <FiPhone className="ui-input-icon" size={18} aria-hidden="true" />
+              <input
+                id="register-mobile"
+                name="mobile"
+                type="tel"
+                className="ui-input"
+                placeholder="Mobile number"
+                value={formData.mobile}
+                onChange={handleChange}
+                autoComplete="tel"
+                required
+                disabled={isSubmitting}
+              />
             </div>
+          </div>
+        </div>
 
-            <p className="login-terms">
-              By continuing, you allow us to contact and assist in availing Payment services.{" "}
-              <Link className="login-text-link" to="/terms">
-                T&amp;C
-              </Link>{" "}
-              and{" "}
-              <Link className="login-text-link" to="/privacy">
-                Privacy Policy
-              </Link>{" "}
-              apply.
-            </p>
-
+        <div className="ui-field">
+          <label className="ui-label" htmlFor="register-password">
+            Password
+          </label>
+          <div className="ui-input-wrap">
+            <FiLock className="ui-input-icon" size={18} aria-hidden="true" />
+            <input
+              id="register-password"
+              name="password"
+              type={showPassword ? "text" : "password"}
+              className="ui-input"
+              placeholder="Create a password"
+              value={formData.password}
+              onChange={handleChange}
+              autoComplete="new-password"
+              aria-invalid={Boolean(passwordError)}
+              aria-describedby="register-password-hint"
+              required
+              disabled={isSubmitting}
+            />
             <button
-              type="submit"
-              className={`login-submit-btn${isFormReady ? " is-ready" : ""}`}
+              type="button"
+              className="ui-icon-btn"
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              onClick={() => setShowPassword((previous) => !previous)}
               disabled={isSubmitting}
             >
-              {isSubmitting ? "Creating account..." : "Sign Up"}
+              {showPassword ? (
+                <FiEyeOff size={20} aria-hidden="true" />
+              ) : (
+                <FiEye size={20} aria-hidden="true" />
+              )}
             </button>
-
-            <div className="login-message-slot">
-              {errorMessage ? (
-                <p className="login-message login-message--error">{errorMessage}</p>
-              ) : null}
-            </div>
-          </form>
-
-          <div className="login-card__footer">
-            <p className="login-card__switch">
-              Already have an account?{" "}
-              <button
-                type="button"
-                className="login-text-link"
-                onClick={() => navigate("/login")}
-              >
-                Login
-              </button>
-            </p>
-            <p className="login-card__disclaimer">
-              Casypay Limited is a RBI authorised Payment Aggregator.
-            </p>
           </div>
-        </section>
-      </div>
-    </AuthPageShell>
+          {passwordError ? (
+            <p className="ui-field-error" id="register-password-hint" role="alert">
+              {passwordError}
+            </p>
+          ) : (
+            <p className="ui-field-hint" id="register-password-hint">
+              At least 8 characters, with letters and numbers.
+            </p>
+          )}
+        </div>
+
+        <button type="submit" className="ui-btn ui-btn--primary ui-btn--block" disabled={isSubmitting}>
+          {isSubmitting ? "Creating account..." : "Sign Up"}
+        </button>
+
+        <p className="auth-split__note">
+          Already have an account?{" "}
+          <Link className="ui-link" to="/login">
+            Login
+          </Link>
+        </p>
+      </form>
+
+      <AuthLegalNote />
+    </>
   );
 }
 

@@ -53,7 +53,7 @@ export default function Header() {
           <a href="#home" onClick={handleLinkClick}>Home</a>
           <a href="#features" onClick={handleLinkClick}>Features</a>
           <a href="#solutions" onClick={handleLinkClick}>Solutions</a>
-          <a href="#developers" onClick={handleLinkClick}>Developers</a>
+          <a href="#checkout" onClick={handleLinkClick}>Checkout</a>
           <a href="#security" onClick={handleLinkClick}>Security</a>
           <a href="#pricing" onClick={handleLinkClick}>Pricing</a>
           <a href="#contact" onClick={handleLinkClick}>Contact</a>

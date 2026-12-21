@@ -1,243 +1,494 @@
 import { useCallback, useEffect, useState } from "react";
 import {
-  FiAlertTriangle,
+  FiActivity,
+  FiAlertCircle,
+  FiArrowRight,
   FiBarChart2,
   FiCheckCircle,
   FiClock,
   FiCreditCard,
-  FiDollarSign,
-  FiRefreshCw,
+  FiGlobe,
+  FiPieChart,
+  FiPocket,
+  FiRefreshCcw,
+  FiShield,
+  FiSmartphone,
+  FiSunrise,
   FiTrendingUp,
+  FiUserPlus,
+  FiUsers,
+  FiXCircle,
 } from "react-icons/fi";
 import {
   Area,
   AreaChart,
   Bar,
   BarChart,
+  CartesianGrid,
   Cell,
-  Line,
-  LineChart,
   Pie,
   PieChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
-  CartesianGrid,
-  Legend,
 } from "recharts";
-import StatCard from "../../components/StatCard";
-import ChartCard from "../../components/ChartCard";
+import { Link } from "react-router-dom";
+import cardsImage from "../../assets/dashboard-cards.webp";
 import DataTable from "../../components/DataTable";
 import { useTheme } from "../../context/ThemeProvider";
 import { getChartTheme } from "../../utils/chartTheme";
 import { fetchDashboardSummary } from "../../Api";
+import { fetchSubmittedKycRequests } from "../../services/kyc";
+import { fetchPendingMerchantRequests } from "../../services/merchantAdmin";
 import { getUserRole } from "../../utils/authStorage";
 import { showServerErrorToast } from "../../utils/toast";
+import {
+  ChartTooltip,
+  DashboardSkeleton,
+  EmptyState,
+  KpiCard,
+  LinkList,
+  Panel,
+  Trend,
+} from "./DashboardParts";
+import {
+  compactRupee,
+  fillMethods,
+  fullRupee,
+  hasValues,
+  lastMonths,
+  lastSevenDays,
+  readTrend,
+  toRupee,
+} from "./dashboardFormat";
+import "../../styles/dashboard-home.css";
 
-const iconMap = [
-  <FiDollarSign key="a" />,
-  <FiTrendingUp key="b" />,
-  <FiCheckCircle key="c" />,
-  <FiAlertTriangle key="d" />,
-  <FiClock key="e" />,
-  <FiCreditCard key="f" />,
-  <FiRefreshCw key="g" />,
-  <FiBarChart2 key="h" />,
+const BLUE = "#2563eb";
+const LIGHT_BLUE = "#60a5fa";
+const PALE_BLUE = "#93c5fd";
+const GREEN = "#10b981";
+const RED = "#ef4444";
+
+const STATUS_OPTIONS = [
+  { value: "success", label: "Success" },
+  { value: "failed", label: "Failed" },
+  { value: "pending", label: "Pending" },
+  { value: "refunded", label: "Refunded" },
 ];
+const SEARCH_KEYS = ["transactionId", "customer", "merchant", "method", "status"];
 
-const pieColors = ["#2563EB", "#7C3AED", "#60A5FA", "#1D4ED8"];
-const sfColors = ["#10B981", "#EF4444"];
+function methodIcon(name) {
+  const method = String(name).toLowerCase();
+  if (method.includes("upi")) return <FiSmartphone size={16} aria-hidden="true" />;
+  if (method.includes("card")) return <FiCreditCard size={16} aria-hidden="true" />;
+  if (method.includes("bank")) return <FiGlobe size={16} aria-hidden="true" />;
+  return <FiPocket size={16} aria-hidden="true" />;
+}
 
-const emptyCharts = {
-  revenueOverview: [],
-  transactionVolume: [],
-  methodMix: [],
-  successFailure: [],
-  settlementTrend: [],
-  monthlyRevenue: [],
-};
+function MethodName({ name }) {
+  return (
+    <span className="dash-method">
+      {methodIcon(name)}
+      {name}
+    </span>
+  );
+}
+
+const TABLE_COLUMNS = [
+  {
+    key: "transactionId",
+    label: "Transaction",
+    render: (row) => (
+      <span className="dash-txn">
+        <strong>{row.transactionId}</strong>
+        <small>{row.timestamp}</small>
+      </span>
+    ),
+  },
+  { key: "customer", label: "Customer" },
+  { key: "merchant", label: "Merchant", adminOnly: true },
+  { key: "method", label: "Method", render: (row) => <MethodName name={row.method} /> },
+  { key: "amount", label: "Amount", render: (row) => <strong className="dash-amount">{toRupee(row.amount)}</strong> },
+  { key: "status", label: "Status", type: "badge" },
+];
+const ADMIN_COLUMNS = TABLE_COLUMNS;
+const MERCHANT_COLUMNS = TABLE_COLUMNS.filter((column) => !column.adminOnly);
+
+// A failed count shows as a dash; it must not hide the rest of the page.
+async function countRequests(request, readCount) {
+  try {
+    return readCount(await request()) ?? "–";
+  } catch {
+    return "–";
+  }
+}
+
+async function fetchAttentionCounts() {
+  const [merchants, kyc] = await Promise.all([
+    countRequests(fetchPendingMerchantRequests, (response) => response.data?.pendingRequests?.length),
+    countRequests(fetchSubmittedKycRequests, (response) => response.data?.requests?.length),
+  ]);
+  return { merchants, kyc };
+}
 
 function Home() {
-  const userRole = getUserRole();
-  const isHoldingAdminRole = userRole === "admin";
+  const isAdmin = getUserRole() === "admin";
   const { isLight } = useTheme();
   const chartTheme = getChartTheme(isLight);
-  const [stats, setStats] = useState([]);
-  const [charts, setCharts] = useState(emptyCharts);
-  const [recentTransactions, setRecentTransactions] = useState([]);
+  const [summary, setSummary] = useState(null);
+  const [attention, setAttention] = useState({ merchants: "–", kyc: "–" });
   const [loading, setLoading] = useState(true);
 
   const loadDashboard = useCallback(async () => {
-    setLoading(true);
-
     try {
-      const response = await fetchDashboardSummary();
-      const data = response.data || {};
-
-      setStats(data.stats || []);
-      setCharts({
-        revenueOverview: data.charts?.revenueOverview || [],
-        transactionVolume: data.charts?.transactionVolume || [],
-        methodMix: data.charts?.methodMix || [],
-        successFailure: data.charts?.successFailure || [],
-        settlementTrend: data.charts?.settlementTrend || [],
-        monthlyRevenue: data.charts?.monthlyRevenue || [],
-      });
-      setRecentTransactions(data.recentTransactions || []);
+      const [response, counts] = await Promise.all([
+        fetchDashboardSummary(),
+        isAdmin ? fetchAttentionCounts() : null,
+      ]);
+      setSummary(response.data || {});
+      if (counts) setAttention(counts);
     } catch (error) {
-      setStats([]);
-      setCharts(emptyCharts);
-      setRecentTransactions([]);
       showServerErrorToast(error);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [isAdmin]);
 
   useEffect(() => {
     loadDashboard();
   }, [loadDashboard]);
 
+  const retry = () => {
+    setLoading(true);
+    loadDashboard();
+  };
+
+  const stats = Object.fromEntries((summary?.stats || []).map((item) => [item.title, item]));
+  const valueOf = (title) => toRupee(stats[title]?.value ?? "–");
+  const charts = summary?.charts || {};
+  const months = lastMonths(charts.monthlyRevenue, charts.revenueOverview);
+  const days = lastSevenDays(charts.transactionVolume);
+  const methods = fillMethods(charts.methodMix);
+  const settlements = charts.settlementTrend || [];
+  const outcome = charts.successFailure || [];
+  const successRate = outcome.find((item) => item.name === "Success")?.value ?? 0;
+  const axis = { stroke: chartTheme.axis, tickLine: false, axisLine: false, fontSize: 12 };
+
+  const kpis = [
+    {
+      label: "Today's collection",
+      value: valueOf("Today's Collection"),
+      Icon: FiSunrise,
+      trend: readTrend(stats["Today's Collection"]),
+      note: "vs yesterday",
+    },
+    {
+      label: "Successful payments",
+      value: valueOf("Successful Payments"),
+      Icon: FiCheckCircle,
+      trend: readTrend(stats["Successful Payments"]),
+      note: "in 7 days",
+    },
+    {
+      label: "Failed payments",
+      value: valueOf("Failed Payments"),
+      Icon: FiXCircle,
+      trend: readTrend(stats["Failed Payments"], { lowerIsBetter: true }),
+      note: "in 7 days",
+    },
+    isAdmin
+      ? {
+          label: "Active merchants",
+          value: valueOf("Active Merchants"),
+          Icon: FiUsers,
+          note: "Approved and KYC verified",
+        }
+      : {
+          label: "Settlement success",
+          value: valueOf("Settlement Success Rate"),
+          Icon: FiShield,
+          trend: readTrend(stats["Settlement Success Rate"]),
+          note: "vs last month",
+        },
+  ];
+
+  const openComplaints = stats["Open Complaints"]?.value ?? "–";
+  const links = isAdmin
+    ? [
+        {
+          label: "Merchant requests",
+          note: "Waiting for approval",
+          value: attention.merchants,
+          to: "/merchant/new-request",
+          Icon: FiUserPlus,
+          highlight: Number(attention.merchants) > 0,
+        },
+        {
+          label: "KYC reviews",
+          note: "Documents to check",
+          value: attention.kyc,
+          to: "/merchant/kyc-requests",
+          Icon: FiShield,
+          highlight: Number(attention.kyc) > 0,
+        },
+        {
+          label: "Open complaints",
+          note: "Raised by customers",
+          value: openComplaints,
+          to: "/payin/complaints",
+          Icon: FiAlertCircle,
+          highlight: Number(openComplaints) > 0,
+        },
+      ]
+    : [
+        {
+          label: "Available balance",
+          note: "Ready for payouts",
+          value: valueOf("Available Balance"),
+          to: "/payout/balance",
+          Icon: FiPocket,
+        },
+        {
+          label: "Pending settlements",
+          note: "On the way to you",
+          value: valueOf("Pending Settlements"),
+          to: "/payin/settlements",
+          Icon: FiClock,
+        },
+        {
+          label: "Refunds",
+          note: "Returned to customers",
+          value: valueOf("Refund Requests"),
+          to: "/payin/refund-callback",
+          Icon: FiRefreshCcw,
+        },
+      ];
+
   return (
-    <section className="dashboard-home">
-      <header className="content-header">
-        <div>
-          <h1>{isHoldingAdminRole ? "Platform Command Center" : "Merchant Command Center"}</h1>
-          <p>
-            {isHoldingAdminRole
-              ? "System-wide metrics, multi-merchant transaction flows, and operational analytics."
-              : "Comprehensive analytics for payin, payout, settlements, and risk metrics."}
-          </p>
+    <section className="dash-home" aria-busy={loading}>
+      <h1 className="ui-visually-hidden">{isAdmin ? "Platform overview" : "Business overview"}</h1>
+
+      {!summary && loading ? <DashboardSkeleton /> : null}
+
+      {!summary && !loading ? (
+        <div className="dash-card">
+          <EmptyState
+            Icon={FiAlertCircle}
+            title="The dashboard could not be loaded"
+            text="Check your connection and try again."
+          >
+            <button type="button" className="ui-btn ui-btn--primary" onClick={retry}>
+              Try again
+            </button>
+          </EmptyState>
         </div>
-      </header>
+      ) : null}
 
-      {loading ? (
-        <p className="table-empty">Loading dashboard...</p>
-      ) : (
+      {summary ? (
         <>
-          <div className="stats-grid">
-            {stats.map((item, index) => (
-              <StatCard key={item.title} {...item} icon={iconMap[index % iconMap.length]} />
+          <div className="dash-grid">
+            <section className="dash-hero">
+              <div className="dash-hero__copy">
+                <h2 className="dash-hero__label">
+                  {isAdmin ? "Platform revenue" : "Revenue"}, last 30 days
+                </h2>
+                <p className="dash-hero__value">{valueOf("Monthly Revenue")}</p>
+                <Trend trend={readTrend(stats["Monthly Revenue"])} note="vs previous 30 days" />
+                <div className="dash-hero__actions">
+                  <Link className="ui-btn dash-hero__btn" to="/payin/transactions">
+                    Transactions
+                    <FiArrowRight size={18} aria-hidden="true" />
+                  </Link>
+                  <Link className="ui-btn dash-hero__btn dash-hero__btn--line" to="/payin/sales-report">
+                    Sales report
+                  </Link>
+                </div>
+              </div>
+              <img className="dash-hero__image" src={cardsImage} alt="" width="1200" height="860" />
+            </section>
+
+            <LinkList
+              title={isAdmin ? "Needs your attention" : "Your money"}
+              subtitle={isAdmin ? "Work waiting for an admin" : "Balance, settlements and refunds"}
+              items={links}
+            />
+
+            {kpis.map((kpi) => (
+              <KpiCard key={kpi.label} {...kpi} />
             ))}
-          </div>
 
-          <div className="charts-grid">
-            <ChartCard
-              title="Revenue Overview"
-              subtitle={isHoldingAdminRole ? "Platform-wide revenue vs settlements" : "Revenue vs settlements across months"}
+            <Panel
+              className="dash-panel--wide"
+              title="Revenue and settlements"
+              subtitle="Last 6 months"
+              legend={[
+                { label: "Revenue", color: BLUE },
+                { label: "Settlements", color: LIGHT_BLUE, dashed: true },
+              ]}
             >
-              <ResponsiveContainer width="100%" height={260}>
-                <AreaChart data={charts.revenueOverview}>
-                  <defs>
-                    <linearGradient id="revA" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#2563EB" stopOpacity={0.6} />
-                      <stop offset="95%" stopColor="#2563EB" stopOpacity={0.08} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke={chartTheme.grid} />
-                  <XAxis dataKey="name" stroke={chartTheme.axis} />
-                  <YAxis stroke={chartTheme.axis} />
-                  <Tooltip contentStyle={chartTheme.tooltipStyle} />
-                  <Area type="monotone" dataKey="revenue" stroke="#2563EB" fill="url(#revA)" />
-                  <Area type="monotone" dataKey="settlements" stroke="#7C3AED" fill="transparent" />
-                </AreaChart>
-              </ResponsiveContainer>
-            </ChartCard>
+              {hasValues(months, "revenue", "settlements") ? (
+                <ResponsiveContainer width="100%" height={280}>
+                  <AreaChart data={months} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
+                    <defs>
+                      <linearGradient id="dash-revenue" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor={BLUE} stopOpacity={0.28} />
+                        <stop offset="100%" stopColor={BLUE} stopOpacity={0} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid vertical={false} stroke={chartTheme.grid} />
+                    <XAxis dataKey="name" {...axis} padding={{ left: 12, right: 12 }} dy={6} />
+                    <YAxis {...axis} width={52} tickFormatter={compactRupee} />
+                    <Tooltip content={<ChartTooltip format={fullRupee} />} cursor={{ stroke: PALE_BLUE }} />
+                    <Area
+                      type="monotone"
+                      dataKey="revenue"
+                      name="Revenue"
+                      stroke={BLUE}
+                      strokeWidth={2.5}
+                      fill="url(#dash-revenue)"
+                    />
+                    <Area
+                      type="monotone"
+                      dataKey="settlements"
+                      name="Settlements"
+                      stroke={LIGHT_BLUE}
+                      strokeWidth={2}
+                      strokeDasharray="6 4"
+                      fill="transparent"
+                    />
+                  </AreaChart>
+                </ResponsiveContainer>
+              ) : (
+                <EmptyState Icon={FiTrendingUp} title="No revenue yet" text="Successful payments will show here." />
+              )}
+            </Panel>
 
-            <ChartCard
-              title="Daily Transaction Volume"
-              subtitle={isHoldingAdminRole ? "Global transaction volume trend" : "Last 7 days volume trend"}
+            <Panel className="dash-panel--side" title="Payment success" subtitle="All successful and failed payments">
+              {hasValues(outcome, "value") ? (
+                <div className="dash-gauge">
+                  <div className="dash-gauge__chart">
+                    <ResponsiveContainer width="100%" height={200}>
+                      <PieChart>
+                        <Pie
+                          data={outcome}
+                          dataKey="value"
+                          nameKey="name"
+                          innerRadius={74}
+                          outerRadius={94}
+                          startAngle={90}
+                          endAngle={-270}
+                          paddingAngle={successRate > 0 && successRate < 100 ? 3 : 0}
+                          cornerRadius={8}
+                          stroke="none"
+                        >
+                          {outcome.map((item) => (
+                            <Cell key={item.name} fill={item.name === "Success" ? GREEN : RED} />
+                          ))}
+                        </Pie>
+                      </PieChart>
+                    </ResponsiveContainer>
+                    <p className="dash-gauge__value">
+                      <strong>{successRate}%</strong>
+                      success rate
+                    </p>
+                  </div>
+                  <ul className="dash-gauge__legend">
+                    <li>
+                      <i style={{ background: GREEN }} />
+                      Successful
+                      <strong>{valueOf("Successful Payments")}</strong>
+                    </li>
+                    <li>
+                      <i style={{ background: RED }} />
+                      Failed
+                      <strong>{valueOf("Failed Payments")}</strong>
+                    </li>
+                  </ul>
+                </div>
+              ) : (
+                <EmptyState Icon={FiPieChart} title="No payments yet" text="Your success rate will show here." />
+              )}
+            </Panel>
+
+            <Panel className="dash-panel--third" title="Payment volume" subtitle="Payments per day, last 7 days">
+              {hasValues(days, "volume") ? (
+                <ResponsiveContainer width="100%" height={220}>
+                  <BarChart data={days} margin={{ top: 8, right: 0, bottom: 0, left: 0 }}>
+                    <CartesianGrid vertical={false} stroke={chartTheme.grid} />
+                    <XAxis dataKey="day" {...axis} dy={6} />
+                    <YAxis {...axis} width={34} allowDecimals={false} />
+                    <Tooltip content={<ChartTooltip />} cursor={{ fill: "rgba(37, 99, 235, 0.08)" }} />
+                    <Bar dataKey="volume" name="Payments" fill={BLUE} radius={[6, 6, 0, 0]} maxBarSize={26} />
+                  </BarChart>
+                </ResponsiveContainer>
+              ) : (
+                <EmptyState Icon={FiActivity} title="A quiet week" text="No payments in the last 7 days." />
+              )}
+            </Panel>
+
+            <Panel className="dash-panel--third" title="Payment methods" subtitle="Share of successful payments">
+              {hasValues(methods, "value") ? (
+                <ul className="dash-methods">
+                  {methods.map((method) => (
+                    <li key={method.name}>
+                      <MethodName name={method.name} />
+                      <strong>{method.value}%</strong>
+                      <span className="dash-methods__track">
+                        <span style={{ width: `${Math.min(100, method.value)}%` }} />
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <EmptyState Icon={FiCreditCard} title="No methods yet" text="UPI, cards and wallets will show here." />
+              )}
+            </Panel>
+
+            <Panel
+              className="dash-panel--third"
+              title="Settlements"
+              subtitle="Last 4 weeks"
+              legend={[
+                { label: "Settled", color: BLUE },
+                { label: "Delayed", color: PALE_BLUE },
+              ]}
             >
-              <ResponsiveContainer width="100%" height={260}>
-                <BarChart data={charts.transactionVolume}>
-                  <CartesianGrid strokeDasharray="3 3" stroke={chartTheme.grid} />
-                  <XAxis dataKey="day" stroke={chartTheme.axis} />
-                  <YAxis stroke={chartTheme.axis} />
-                  <Tooltip contentStyle={chartTheme.tooltipStyle} />
-                  <Bar dataKey="volume" fill="#60A5FA" radius={[8, 8, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </ChartCard>
-
-            <ChartCard title="UPI vs Cards vs Wallets" subtitle="Payment method distribution">
-              <ResponsiveContainer width="100%" height={260}>
-                <PieChart>
-                  <Pie data={charts.methodMix} dataKey="value" nameKey="name" outerRadius={95}>
-                    {charts.methodMix.map((entry, index) => (
-                      <Cell key={entry.name} fill={pieColors[index % pieColors.length]} />
-                    ))}
-                  </Pie>
-                  <Tooltip contentStyle={chartTheme.tooltipStyle} />
-                  <Legend />
-                </PieChart>
-              </ResponsiveContainer>
-            </ChartCard>
-
-            <ChartCard title="Success vs Failed Payments" subtitle="Health of transaction processing">
-              <ResponsiveContainer width="100%" height={260}>
-                <PieChart>
-                  <Pie data={charts.successFailure} dataKey="value" nameKey="name" outerRadius={95}>
-                    {charts.successFailure.map((entry, index) => (
-                      <Cell key={entry.name} fill={sfColors[index % sfColors.length]} />
-                    ))}
-                  </Pie>
-                  <Tooltip contentStyle={chartTheme.tooltipStyle} />
-                  <Legend />
-                </PieChart>
-              </ResponsiveContainer>
-            </ChartCard>
-
-            <ChartCard title="Settlement Trend" subtitle="Weekly settled vs delayed settlements">
-              <ResponsiveContainer width="100%" height={260}>
-                <BarChart data={charts.settlementTrend}>
-                  <CartesianGrid strokeDasharray="3 3" stroke={chartTheme.grid} />
-                  <XAxis dataKey="name" stroke={chartTheme.axis} />
-                  <YAxis stroke={chartTheme.axis} />
-                  <Tooltip contentStyle={chartTheme.tooltipStyle} />
-                  <Legend />
-                  <Bar dataKey="settled" fill="#2563EB" radius={[8, 8, 0, 0]} />
-                  <Bar dataKey="delayed" fill="#7C3AED" radius={[8, 8, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </ChartCard>
-
-            <ChartCard title="Monthly Revenue Graph" subtitle="Growth trajectory overview">
-              <ResponsiveContainer width="100%" height={260}>
-                <LineChart data={charts.monthlyRevenue}>
-                  <CartesianGrid strokeDasharray="3 3" stroke={chartTheme.grid} />
-                  <XAxis dataKey="month" stroke={chartTheme.axis} />
-                  <YAxis stroke={chartTheme.axis} />
-                  <Tooltip contentStyle={chartTheme.tooltipStyle} />
-                  <Line type="monotone" dataKey="amount" stroke="#2563EB" strokeWidth={3} />
-                </LineChart>
-              </ResponsiveContainer>
-            </ChartCard>
+              {hasValues(settlements, "settled", "delayed") ? (
+                <ResponsiveContainer width="100%" height={220}>
+                  <BarChart data={settlements} margin={{ top: 8, right: 0, bottom: 0, left: 0 }}>
+                    <CartesianGrid vertical={false} stroke={chartTheme.grid} />
+                    <XAxis dataKey="name" {...axis} dy={6} />
+                    <YAxis {...axis} width={34} allowDecimals={false} />
+                    <Tooltip content={<ChartTooltip />} cursor={{ fill: "rgba(37, 99, 235, 0.08)" }} />
+                    <Bar dataKey="settled" name="Settled" fill={BLUE} radius={[6, 6, 0, 0]} maxBarSize={22} />
+                    <Bar dataKey="delayed" name="Delayed" fill={PALE_BLUE} radius={[6, 6, 0, 0]} maxBarSize={22} />
+                  </BarChart>
+                </ResponsiveContainer>
+              ) : (
+                <EmptyState Icon={FiBarChart2} title="No settlements yet" text="Weekly settlements will show here." />
+              )}
+            </Panel>
           </div>
 
           <DataTable
-            title={isHoldingAdminRole ? "Recent Platform Transactions" : "Recent Transactions"}
-            rows={recentTransactions}
-            columns={[
-              { key: "transactionId", label: "Transaction ID" },
-              { key: "customer", label: "Customer" },
-              isHoldingAdminRole ? { key: "merchant", label: "Merchant" } : null,
-              { key: "amount", label: "Amount" },
-              { key: "method", label: "Payment Method" },
-              { key: "status", label: "Status", type: "badge" },
-              { key: "timestamp", label: "Timestamp" },
-            ].filter(Boolean)}
-            searchableKeys={["transactionId", "customer", "merchant", "method", "status"]}
+            title="Recent transactions"
+            rows={summary.recentTransactions || []}
+            columns={isAdmin ? ADMIN_COLUMNS : MERCHANT_COLUMNS}
+            searchableKeys={SEARCH_KEYS}
             filterKey="status"
-            filterOptions={[
-              { value: "success", label: "Success" },
-              { value: "failed", label: "Failed" },
-              { value: "pending", label: "Pending" },
-              { value: "refunded", label: "Refunded" },
-            ]}
+            filterOptions={STATUS_OPTIONS}
+            showExport={false}
+            emptyText="No transactions to show."
+            actions={
+              <Link className="dash-view-all" to="/payin/transactions">
+                View all
+                <FiArrowRight size={16} aria-hidden="true" />
+              </Link>
+            }
           />
         </>
-      )}
+      ) : null}
     </section>
   );
 }

@@ -124,12 +124,7 @@ function MerchantManager() {
 
   return (
     <section>
-      <header className="content-header">
-        <div>
-          <h1>Merchant Manager</h1>
-          <p>Monitor KYC, transaction volume, and merchant account health.</p>
-        </div>
-      </header>
+      <h1 className="ui-visually-hidden">Merchant manager</h1>
 
       <TableToolbar
           title="Merchant Directory"

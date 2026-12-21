@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import Badge from "../../components/Badge";
 import { listApiKeys, generateApiKey, revokeApiKey } from "../../services/developer";
 import { showServerErrorToast, showServerSuccessToast } from "../../utils/toast";
@@ -93,15 +92,7 @@ function ApiKeysPage() {
 
   return (
     <section>
-      <header className="content-header content-header--with-actions">
-        <div>
-          <h1>API Keys</h1>
-          <p>
-            Use these credentials to integrate our payment gateway into your website or app.
-            See the <Link to="/developers/docs">API Documentation</Link> for the integration guide.
-          </p>
-        </div>
-      </header>
+      <h1 className="ui-visually-hidden">API Keys</h1>
 
       {revealed?.secret ? (
         <div className="ds-card" style={{ borderColor: "#16a34a", marginBottom: "1rem" }}>

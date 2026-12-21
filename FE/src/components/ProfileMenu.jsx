@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { FiLogOut, FiSettings, FiUser } from "react-icons/fi";
+import { FiChevronDown, FiLogOut, FiSettings, FiUser } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
 import { getUserEmail } from "../utils/authStorage";
 import { getUserProfile, PROFILE_CHANGED_EVENT } from "../utils/profileStorage";
@@ -52,6 +52,8 @@ function ProfileMenu({ merchantName, onLogout }) {
         ) : (
           <span className="avatar">{profileLetter}</span>
         )}
+        <span className="profile-avatar-btn__name">{merchantName || "Account"}</span>
+        <FiChevronDown className="profile-avatar-btn__arrow" size={16} aria-hidden="true" />
       </button>
 
       {open ? (

@@ -45,7 +45,7 @@ export default function Features() {
   return (
     <section className="section-pad" id="features">
       <div className="layout">
-        <div className="section-heading reveal visible">
+        <div className="section-heading centered reveal visible">
           <p className="eyebrow">Unified platform</p>
           <h2>Everything your payment operations team needs.</h2>
           <p>

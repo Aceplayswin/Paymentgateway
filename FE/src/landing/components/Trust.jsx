@@ -55,38 +55,39 @@ function CountUp({ target, suffix = "" }) {
 
 export default function Trust() {
   return (
-    <section className="trust-section section-pad-sm">
+    <section className="trust-section section-pad">
       <div className="layout reveal visible">
-        <div className="section-heading centered">
-          <p className="eyebrow">Trusted by Businesses Worldwide</p>
-          <h2>Built for fast-growing merchants, platforms, and enterprises.</h2>
+        <div className="trust-intro">
+          <div className="section-heading">
+            <p className="eyebrow">Trusted by Businesses Worldwide</p>
+            <h2>Built for fast-growing merchants, platforms, and enterprises.</h2>
+          </div>
+          <div className="metric-grid">
+            <article className="metric-card-interactive">
+              <CountUp target={100} suffix="K+" />
+              <span>Transactions Processed</span>
+            </article>
+            <article className="metric-card-interactive">
+              <CountUp target={5000} suffix="+" />
+              <span>Merchants</span>
+            </article>
+            <article className="metric-card-interactive">
+              <strong>99.99%</strong>
+              <span>Platform Uptime</span>
+            </article>
+            <article className="metric-card-interactive">
+              <strong>24/7</strong>
+              <span>Support Availability</span>
+            </article>
+          </div>
         </div>
-        
+
         <div className="logo-row" aria-label="Customer logos">
           <div className="logo-card"><span>Northstar</span></div>
           <div className="logo-card"><span>UrbanCart</span></div>
           <div className="logo-card"><span>Atlas SaaS</span></div>
           <div className="logo-card"><span>Finhub</span></div>
           <div className="logo-card"><span>GlobeTrade</span></div>
-        </div>
-
-        <div className="metric-grid">
-          <article className="metric-card-interactive">
-            <CountUp target={100} suffix="K+" />
-            <span>Transactions Processed</span>
-          </article>
-          <article className="metric-card-interactive">
-            <CountUp target={5000} suffix="+" />
-            <span>Merchants</span>
-          </article>
-          <article className="metric-card-interactive">
-            <strong>99.99%</strong>
-            <span>Platform Uptime</span>
-          </article>
-          <article className="metric-card-interactive">
-            <strong>24/7</strong>
-            <span>Support Availability</span>
-          </article>
         </div>
       </div>
     </section>

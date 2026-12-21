@@ -1,0 +1,388 @@
+/* Sidebar, its narrow icon version, and the phone drawer.
+   Rule: icons keep the same place in both widths, so nothing jumps when it opens or closes. */
+
+.sidebar-shell {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+  min-width: 0;
+  height: 100vh;
+  height: 100dvh;
+  padding: 18px 14px;
+  border-right: 1px solid var(--ds-border);
+  background: var(--ds-sidebar-bg);
+}
+
+.sidebar-top {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 36px;
+}
+
+.logo-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding-left: 3px;
+  color: var(--ds-text);
+}
+
+.sidebar-logo {
+  display: block;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  object-fit: contain;
+}
+
+.sidebar-close {
+  display: none;
+}
+
+.side-nav {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  overflow: hidden auto;
+  scrollbar-width: none;
+}
+
+.side-nav:hover {
+  scrollbar-color: rgba(96, 165, 250, 0.45) transparent;
+}
+
+.sidebar-footer {
+  flex-shrink: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--ds-border);
+}
+
+/* Rows */
+.menu-link,
+.menu-parent,
+.submenu-item,
+.logout-link {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ds-soft-text);
+  font-family: inherit;
+  font-size: var(--fs-base);
+  font-weight: 500;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.submenu-item {
+  height: 40px;
+}
+
+.menu-link svg,
+.menu-parent svg,
+.submenu-item svg,
+.logout-link svg {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+}
+
+.sidebar-label {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menu-link:hover,
+.menu-parent:hover,
+.submenu-item:hover,
+.logout-link:hover {
+  background: var(--ds-hover-bg);
+  color: var(--ds-active-text);
+}
+
+/* Current page: solid brand blue, like the main buttons */
+.menu-link.active,
+.submenu-item.active {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.menu-link:focus-visible,
+.menu-parent:focus-visible,
+.submenu-item:focus-visible,
+.logout-link:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: -2px;
+}
+
+.menu-parent .sidebar-chevron {
+  width: 16px;
+  height: 16px;
+  margin-left: auto;
+  transition: transform 0.25s ease;
+}
+
+.menu-parent[aria-expanded="true"] .sidebar-chevron {
+  transform: rotate(180deg);
+}
+
+/* Submenu slides open and closed */
+.submenu-wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition: grid-template-rows 0.25s ease, opacity 0.2s ease, visibility 0.25s;
+}
+
+.submenu-wrap.open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+}
+
+.submenu {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.submenu::before {
+  position: absolute;
+  top: 6px;
+  bottom: 0;
+  left: 20px;
+  width: 1px;
+  background: var(--ds-border);
+  content: "";
+}
+
+.submenu-item {
+  width: auto;
+  margin-left: 30px;
+}
+
+.submenu-item:first-child {
+  margin-top: 6px;
+}
+
+.sidebar-notification-badge {
+  min-width: 20px;
+  height: 20px;
+  margin-left: auto;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #ffffff;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+}
+
+/* Narrow version: icons only, same rows at the same height */
+.sidebar-shell.collapsed .sidebar-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+.sidebar-shell.collapsed .sidebar-chevron {
+  display: none;
+}
+
+.sidebar-shell.collapsed .submenu::before {
+  display: none;
+}
+
+.sidebar-shell.collapsed .submenu-item {
+  margin-left: 0;
+}
+
+/* The open group is one tinted block, so its icons read as a set */
+.sidebar-shell.collapsed .submenu-wrap.open {
+  border-radius: 12px;
+  background: linear-gradient(var(--ds-hover-bg), var(--ds-hover-bg)) 0 6px no-repeat;
+}
+
+.sidebar-shell.collapsed .sidebar-notification-badge {
+  position: absolute;
+  top: 3px;
+  right: 2px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  font-size: var(--fs-2xs);
+  line-height: 16px;
+}
+
+/* Name of an icon, shown beside the narrow sidebar */
+.sidebar-tip {
+  position: absolute;
+  left: calc(100% + 8px);
+  z-index: 1;
+  padding: 7px 12px;
+  border-radius: 8px;
+  background: #0f2350;
+  color: #ffffff;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateY(-50%);
+  animation: sidebar-tip-in 0.15s ease;
+}
+
+@keyframes sidebar-tip-in {
+  from {
+    opacity: 0;
+    transform: translate(-4px, -50%);
+  }
+}
+
+.sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  background: var(--ds-overlay);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.28s ease, visibility 0.28s;
+}
+
+/* Phones and tablets: a drawer over the page */
+@media (max-width: 1024px) {
+  .sidebar-shell {
+    position: fixed;
+    left: 0;
+    width: min(290px, calc(100vw - 48px));
+    visibility: hidden;
+    transform: translateX(-100%);
+    transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.28s;
+  }
+
+  .sidebar-shell.mobile-open {
+    visibility: visible;
+    transform: none;
+  }
+
+  .sidebar-backdrop.open {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .sidebar-close {
+    display: grid;
+    width: 40px;
+    height: 40px;
+  }
+}
+
+/* Desktop open and close. The page is laid out once; the browser then slides
+   pictures of the old and new view, so cards and charts are not redrawn on every step. */
+html[data-sidebar-moving] {
+  view-transition-name: none;
+}
+
+html[data-sidebar-moving] .sidebar-shell {
+  border-right-color: transparent;
+  view-transition-name: sidebar;
+}
+
+html[data-sidebar-moving] .dashboard-content {
+  view-transition-name: page;
+}
+
+html[data-sidebar-moving] .top-navbar {
+  view-transition-name: topbar;
+}
+
+html[data-sidebar-moving] .nav-right {
+  view-transition-name: topbar-right;
+}
+
+html[data-sidebar-moving] .sidebar-shell * {
+  transition: none !important;
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(*) {
+  animation-duration: 0.32s;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+::view-transition-group(sidebar) {
+  z-index: 1;
+  box-sizing: border-box;
+  border-right: 1px solid rgba(37, 99, 235, 0.16);
+  background: #ffffff;
+}
+
+html[data-theme="dark"]::view-transition-group(sidebar) {
+  border-color: rgba(96, 165, 250, 0.2);
+  background: #0a1222;
+}
+
+::view-transition-group(topbar) {
+  background: rgba(255, 255, 255, 0.88);
+}
+
+html[data-theme="dark"]::view-transition-group(topbar) {
+  background: rgba(7, 13, 25, 0.86);
+}
+
+/* Keep real size, pinned to the left edge: text is uncovered, never stretched.
+   The quick fade keeps two versions of a text from being seen together. */
+::view-transition-old(*),
+::view-transition-new(*) {
+  width: 100%;
+  height: 100%;
+  overflow: clip;
+  object-fit: none;
+  object-position: left top;
+  animation-duration: 0.14s;
+}
+
+::view-transition-old(.picture),
+::view-transition-new(.picture) {
+  object-fit: contain;
+  object-position: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-shell,
+  .sidebar-shell *,
+  .sidebar-backdrop {
+    transition: none;
+    animation: none;
+  }
+}

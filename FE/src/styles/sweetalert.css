@@ -25,7 +25,7 @@
 }
 
 .swal-title {
-  font-size: clamp(1.05rem, 2.8vw, 1.25rem) !important;
+  font-size: var(--fs-lg) !important;
   font-weight: 700 !important;
   padding: 0 !important;
   margin: 0 0 10px !important;
@@ -53,7 +53,7 @@
 .swal-success-message {
   margin: 0;
   text-align: center;
-  font-size: clamp(0.92rem, 2.5vw, 1rem);
+  font-size: var(--fs-base);
   line-height: 1.55;
   font-weight: 500;
 }
@@ -70,7 +70,7 @@
   margin: 0 !important;
   padding: 0 !important;
   text-align: left !important;
-  font-size: clamp(0.88rem, 2.4vw, 0.95rem) !important;
+  font-size: var(--fs-base) !important;
   line-height: 1.55 !important;
 }
 
@@ -80,7 +80,7 @@
 
 .swal-submessage {
   margin: 0;
-  font-size: 0.86rem;
+  font-size: var(--fs-sm);
   opacity: 0.82;
 }
 
@@ -109,7 +109,7 @@
   border-radius: 10px !important;
   border: 1px solid transparent !important;
   padding: 10px 12px !important;
-  font-size: 0.9rem !important;
+  font-size: var(--fs-base) !important;
   line-height: 1.45 !important;
   font-family: inherit !important;
   box-sizing: border-box !important;
@@ -146,7 +146,7 @@
   min-height: 42px;
   border-radius: 10px;
   border: 1px solid transparent;
-  font-size: 0.9rem;
+  font-size: var(--fs-base);
   font-weight: 600;
   cursor: pointer;
   padding: 0 16px;
@@ -196,7 +196,7 @@
 }
 
 .swal-validation {
-  font-size: 0.84rem !important;
+  font-size: var(--fs-sm) !important;
   margin-top: 8px !important;
 }
 

@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import AppToaster from "./components/AppToaster";
+import AuthSplitLayout from "./components/auth/AuthSplitLayout";
 import LandingPage from "./landing/LandingPage";
 import Login from "./Login";
 import Register from "./register";
@@ -73,20 +74,12 @@ function LandingRoute() {
   return <LandingPage />;
 }
 
-function LoginRoute() {
+function AuthPagesRoute() {
   if (checkAuthSession()) {
     return <Navigate to={getDashboardPath()} replace />;
   }
 
-  return <Login />;
-}
-
-function RegisterRoute() {
-  if (checkAuthSession()) {
-    return <Navigate to={getDashboardPath()} replace />;
-  }
-
-  return <Register />;
+  return <AuthSplitLayout />;
 }
 
 function App() {
@@ -95,8 +88,10 @@ function App() {
     <AppToaster />
     <Routes>
       <Route path="/" element={<LandingRoute />} />
-      <Route path="/login" element={<LoginRoute />} />
-      <Route path="/register" element={<RegisterRoute />} />
+      <Route element={<AuthPagesRoute />}>
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+      </Route>
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/terms" element={<TermsAndConditions />} />
@@ -141,7 +136,7 @@ function App() {
           }
         />
         <Route
-          path="/merchant/kyc-review/:email"
+          path="/merchant/kyc-review/:merchantId"
           element={
             <RoleProtectedRoute allowedRoles={["admin"]}>
               <AdminKycDetailPage />

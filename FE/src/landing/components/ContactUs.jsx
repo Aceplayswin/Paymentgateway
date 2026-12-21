@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Mail, MapPin, Phone, Send } from "lucide-react";
+import { Clock, Mail, MapPin, Phone, Send } from "lucide-react";
 import toast from "react-hot-toast";
 import { validateEmail } from "../../utils/validation";
 
@@ -87,38 +87,42 @@ export default function ContactUs() {
 
         <div className="contact-grid reveal visible">
           <aside className="contact-info">
-            <div className="contact-info-card">
-              <div className="contact-info-item">
-                <span className="contact-info-icon" aria-hidden="true">
-                  <Mail size={20} />
-                </span>
-                <div>
-                  <h3>Email</h3>
-                  <a href="mailto:support@casypay.com">support@casypay.com</a>
-                </div>
-              </div>
-              <div className="contact-info-item">
-                <span className="contact-info-icon" aria-hidden="true">
-                  <Phone size={20} />
-                </span>
-                <div>
-                  <h3>Phone</h3>
-                  <a href="tel:+911800000000">+91 1800-000-000</a>
-                </div>
-              </div>
-              <div className="contact-info-item">
-                <span className="contact-info-icon" aria-hidden="true">
-                  <MapPin size={20} />
-                </span>
-                <div>
-                  <h3>Office</h3>
-                  <p>Mumbai, Maharashtra, India</p>
-                </div>
+            <div className="contact-info-item">
+              <span className="contact-info-icon" aria-hidden="true">
+                <Mail size={20} />
+              </span>
+              <div>
+                <h3>Email</h3>
+                <a href="mailto:support@casypay.com">support@casypay.com</a>
               </div>
             </div>
-            <p className="contact-info-note">
-              Business hours: Monday to Friday, 9:00 AM – 6:00 PM IST
-            </p>
+            <div className="contact-info-item">
+              <span className="contact-info-icon" aria-hidden="true">
+                <Phone size={20} />
+              </span>
+              <div>
+                <h3>Phone</h3>
+                <a href="tel:+911800000000">+91 1800-000-000</a>
+              </div>
+            </div>
+            <div className="contact-info-item">
+              <span className="contact-info-icon" aria-hidden="true">
+                <MapPin size={20} />
+              </span>
+              <div>
+                <h3>Office</h3>
+                <p>Mumbai, Maharashtra, India</p>
+              </div>
+            </div>
+            <div className="contact-info-item">
+              <span className="contact-info-icon" aria-hidden="true">
+                <Clock size={20} />
+              </span>
+              <div>
+                <h3>Business hours</h3>
+                <p>Monday to Friday, 9:00 AM – 6:00 PM IST</p>
+              </div>
+            </div>
           </aside>
 
           <form className="contact-form" onSubmit={handleSubmit} noValidate>

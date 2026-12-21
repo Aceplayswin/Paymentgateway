@@ -28,7 +28,6 @@ function Balance() {
   return (
     <SimpleCardsSection
       title="Payout Balance"
-      subtitle="Manage wallet liquidity and transfer operations."
       cards={cards}
       loading={loading}
       actions={

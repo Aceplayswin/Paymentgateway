@@ -109,15 +109,7 @@ const statusResponse = `{
 function ApiDocsPage() {
   return (
     <section className="api-docs">
-      <header className="content-header">
-        <div>
-          <h1>API Documentation</h1>
-          <p>
-            Integrate our payment gateway into your website or app with a simple REST API.
-            Get your credentials on the <Link to="/developers/api-keys">API Keys</Link> page.
-          </p>
-        </div>
-      </header>
+      <h1 className="ui-visually-hidden">API Documentation</h1>
 
       <div className="ds-card api-docs__card">
         <h2>1. Overview</h2>
@@ -126,6 +118,7 @@ function ApiDocsPage() {
           to the returned <code>paymentUrl</code> (our secure hosted checkout). After the
           customer pays, we confirm the payment and redirect them back to your
           <code>redirectUrl</code>. You can also poll the order status from your server.
+          Get your credentials on the <Link to="/developers/api-keys">API Keys</Link> page.
         </p>
         <p className="muted">
           Base URL: <code>{API_BASE || "https://your-gateway-domain"}</code>

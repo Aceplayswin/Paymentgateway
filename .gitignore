@@ -1,14 +1,18 @@
 # Dependencies
 node_modules/
-API/node_modules/
 
 # Environment variables and secrets
 .env
 .env.*
 !.env.example
-API/.env
-API/.env.*
-!API/.env.example
+*.pem
+*.p12
+*.pfx
+
+# Customer files: KYC documents must never be in Git
+API/uploads/**
+!API/uploads/**/
+!API/uploads/**/.gitkeep
 
 # Logs
 logs/
@@ -71,8 +75,14 @@ playwright-report/
 *.tar
 *.tgz
 *.gz
+*.rar
+*.7z
 
+# Claude Code: personal settings
+.claude/settings.local.json
 
+# Private notes and folders
 payniyope/
 bharatpe.md
 phonepe.md
+API/ultraconic.postman_collection.json

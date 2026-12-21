@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { FiAlertCircle, FiFileText, FiShield } from "react-icons/fi";
+import { useNavigate } from "react-router-dom";
 import Badge from "../../components/Badge";
-import Pagination from "../../components/Pagination";
-import TableToolbar from "../../components/TableToolbar";
 import { fetchSubmittedKycRequests, approveMerchantKyc, rejectMerchantKyc } from "../../services/kyc";
 import {
   clearDismissedNotification,
@@ -16,33 +15,32 @@ import {
   showActionLoading,
   showActionSuccess,
 } from "../../utils/sweetAlert";
-import { showServerSuccessToast } from "../../utils/toast";
+import { showServerErrorToast, showServerSuccessToast } from "../../utils/toast";
 import { useAdminNotifications } from "../../context/AdminNotificationContext";
+import { formatDate, formatName, summariseQueue, timeAgo } from "./merchantFormat";
+import { MerchantCell, MerchantPage, MerchantTable, RowActions, TwoLines } from "./MerchantParts";
 
-const PAGE_SIZE = 8;
-
-function formatDate(value) {
-  if (!value) {
-    return "—";
-  }
-  return new Date(value).toLocaleString();
-}
+const KYC_SEARCHABLE_KEYS = ["merchantName", "merchantCode", "email", "phoneNumber", "businessType"];
+const getSubmittedDate = (row) => row.submittedAt;
 
 function KycRequests() {
   const navigate = useNavigate();
   const { refresh: refreshNotifications } = useAdminNotifications();
-  const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
   const [rows, setRows] = useState([]);
-  const [filteredRows, setFilteredRows] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState("");
   const [actionLoading, setActionLoading] = useState(false);
 
   const loadRows = useCallback(async () => {
     try {
       const response = await fetchSubmittedKycRequests();
       setRows(response?.data?.requests || []);
-    } catch {
+      setErrorMessage("");
+    } catch (error) {
       setRows([]);
+      setErrorMessage(error.data?.message || "Unable to load KYC requests.");
+    } finally {
+      setLoading(false);
     }
   }, []);
 
@@ -57,23 +55,12 @@ function KycRequests() {
     };
   }, [loadRows]);
 
-  const totalPages = Math.max(1, Math.ceil(filteredRows.length / PAGE_SIZE));
-  const pagedRows = filteredRows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-
-  const handleFilteredRowsChange = useCallback((nextRows) => {
-    setFilteredRows(nextRows);
-    setPage(1);
-  }, []);
-
-  const getMerchantDisplayName = (record) =>
-    record.merchantName || `${record.firstName || ""} ${record.lastName || ""}`.trim() || record.email;
-
   const handleApprove = async (record) => {
     if (actionLoading) {
       return;
     }
 
-    const merchantName = getMerchantDisplayName(record);
+    const merchantName = formatName(record);
     const confirmed = await confirmApproveKyc(merchantName);
     if (!confirmed) {
       return;
@@ -90,6 +77,9 @@ function KycRequests() {
       showServerSuccessToast("KYC approved successfully.");
       await loadRows();
       refreshNotifications();
+    } catch (error) {
+      closeSweetAlert();
+      showServerErrorToast(error);
     } finally {
       setActionLoading(false);
     }
@@ -100,7 +90,7 @@ function KycRequests() {
       return;
     }
 
-    const merchantName = getMerchantDisplayName(record);
+    const merchantName = formatName(record);
     const { confirmed, reason } = await confirmRejectKyc(merchantName);
     if (!confirmed) {
       return;
@@ -118,109 +108,75 @@ function KycRequests() {
       await showActionSuccess("KYC Rejected", `${merchantName} has been asked to resubmit KYC.`);
       await loadRows();
       refreshNotifications();
+    } catch (error) {
+      closeSweetAlert();
+      showServerErrorToast(error);
     } finally {
       setActionLoading(false);
     }
   };
 
+  const refresh = () => {
+    setLoading(true);
+    loadRows();
+  };
+
+  const queue = summariseQueue(rows, getSubmittedDate);
+  const ready = rows.length > 0 || (!loading && !errorMessage);
+
+  const columns = [
+    { label: "Merchant", render: (row) => <MerchantCell merchant={row} /> },
+    { label: "Phone", render: (row) => row.phoneNumber || "—" },
+    {
+      label: "Business type",
+      render: (row) => row.businessType || row.kycData?.business?.businessType || "—",
+    },
+    {
+      label: "Submitted",
+      render: (row) => <TwoLines main={formatDate(row.submittedAt)} sub={timeAgo(row.submittedAt)} />,
+    },
+    { label: "Status", render: () => <Badge status="Pending" /> },
+    {
+      label: "Actions",
+      render: (row) => (
+        <RowActions
+          name={formatName(row)}
+          onView={() => navigate(`/merchant/kyc-review/${encodeURIComponent(row.merchantId)}`)}
+          onApprove={() => handleApprove(row)}
+          onReject={() => handleReject(row)}
+          disabled={actionLoading}
+        />
+      ),
+    },
+  ];
+
   return (
-    <section>
-      <header className="content-header">
-        <div>
-          <h1>KYC Requests</h1>
-          <p>Review submitted merchant KYC details and approve or reject verification.</p>
-        </div>
-      </header>
-
-      <TableToolbar
-        title="Pending KYC Submissions"
-        searchValue={search}
-        onSearchChange={(value) => {
-          setSearch(value);
-          setPage(1);
-        }}
-        searchPlaceholder="Search KYC requests..."
+    <MerchantPage
+      title="KYC requests"
+      loading={loading}
+      kpis={[
+        {
+          label: "KYC waiting for review",
+          value: ready ? queue.total : "–",
+          Icon: FiShield,
+          note: ready ? queue.oldestText : loading ? "Loading submissions" : "Could not load",
+        },
+        { label: "New this week", value: ready ? queue.recent : "–", Icon: FiFileText, note: "Submitted in the last 7 days" },
+        { label: "Waiting too long", value: ready ? queue.late : "–", Icon: FiAlertCircle, note: "3 days or more" },
+      ]}
+    >
+      <MerchantTable
+        title="Pending KYC"
         rows={rows}
-        searchableKeys={["merchantName", "email", "businessType"]}
-        onFilteredRowsChange={handleFilteredRowsChange}
-      >
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Merchant Name</th>
-                <th>Email</th>
-                <th>Phone</th>
-                <th>Business Type</th>
-                <th>Submitted At</th>
-                <th>Status</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {pagedRows.length === 0 ? (
-                <tr>
-                  <td colSpan={7} className="table-empty">
-                    No pending KYC submissions found.
-                  </td>
-                </tr>
-              ) : (
-                pagedRows.map((row) => (
-                  <tr key={`${row.merchantId}-${row.email}`}>
-                    <td>{getMerchantDisplayName(row)}</td>
-                    <td>{row.email}</td>
-                    <td>{row.phoneNumber || "—"}</td>
-                    <td>{row.kycData?.business?.businessType || "—"}</td>
-                    <td>{formatDate(row.submittedAt)}</td>
-                    <td>
-                      <Badge status="pending" />
-                    </td>
-                    <td>
-                      <div className="merchant-actions">
-                        <button
-                          type="button"
-                          className="merchant-action-btn merchant-action-btn--view"
-                          onClick={() =>
-                            navigate(`/merchant/kyc-review/${encodeURIComponent(row.merchantId)}`)
-                          }
-                        >
-                          View Details
-                        </button>
-                        <button
-                          type="button"
-                          className="merchant-action-btn merchant-action-btn--approve"
-                          onClick={() => handleApprove(row)}
-                          disabled={actionLoading}
-                        >
-                          Approve
-                        </button>
-                        <button
-                          type="button"
-                          className="merchant-action-btn merchant-action-btn--reject"
-                          onClick={() => handleReject(row)}
-                          disabled={actionLoading}
-                        >
-                          Reject
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        {filteredRows.length > 0 ? (
-          <Pagination currentPage={page} totalPages={totalPages} onPageChange={setPage} />
-        ) : null}
-      </TableToolbar>
-
-      <p className="admin-request-hint">
-        Need to review account signups? Go to{" "}
-        <Link to="/merchant/new-request">New Request</Link>.
-      </p>
-    </section>
+        columns={columns}
+        loading={loading}
+        errorMessage={errorMessage}
+        onRetry={refresh}
+        empty={{ Icon: FiShield, title: "All done", text: "No KYC is waiting for review." }}
+        searchPlaceholder="Search KYC requests"
+        searchableKeys={KYC_SEARCHABLE_KEYS}
+      />
+    </MerchantPage>
   );
 }
 

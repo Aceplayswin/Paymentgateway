@@ -1,15 +1,15 @@
 import { useEffect, useState } from "react";
+import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { FiMenu, FiSearch, FiX } from "react-icons/fi";
 import NotificationBell from "../components/NotificationBell";
 import ThemeToggle from "../components/ThemeToggle";
 import ProfileMenu from "../components/ProfileMenu";
-import { getUserDisplayName, getUserRole } from "../utils/authStorage";
+import { getUserDisplayName } from "../utils/authStorage";
 import { PROFILE_CHANGED_EVENT } from "../utils/profileStorage";
 
-function Navbar({ onOpenSidebar, merchantName, darkMode, onToggleTheme, onLogout }) {
+function Navbar({ isMobile, sidebarOpen, onToggleSidebar, merchantName, darkMode, onToggleTheme, onLogout }) {
   const [isSearchExpanded, setIsSearchExpanded] = useState(false);
   const [userName, setUserName] = useState(() => getUserDisplayName() || merchantName);
-  const userRole = getUserRole();
 
   useEffect(() => {
     const refreshName = () => {
@@ -19,6 +19,8 @@ function Navbar({ onOpenSidebar, merchantName, darkMode, onToggleTheme, onLogout
     window.addEventListener(PROFILE_CHANGED_EVENT, refreshName);
     return () => window.removeEventListener(PROFILE_CHANGED_EVENT, refreshName);
   }, [merchantName]);
+
+  const SidebarIcon = isMobile ? FiMenu : sidebarOpen ? PanelLeftClose : PanelLeftOpen;
 
   return (
     <header className={`top-navbar ${isSearchExpanded ? "search-expanded" : ""}`}>
@@ -50,8 +52,15 @@ function Navbar({ onOpenSidebar, merchantName, darkMode, onToggleTheme, onLogout
       ) : (
         <>
           <div className="nav-left">
-            <button type="button" className="icon-action mobile-only" onClick={onOpenSidebar}>
-              <FiMenu />
+            <button
+              type="button"
+              className="icon-action"
+              onClick={onToggleSidebar}
+              aria-label={sidebarOpen ? "Close sidebar" : "Open sidebar"}
+              aria-expanded={sidebarOpen}
+              title={sidebarOpen ? "Close sidebar" : "Open sidebar"}
+            >
+              <SidebarIcon size={18} />
             </button>
             <div className="nav-search desktop-search">
               <FiSearch />
@@ -78,9 +87,6 @@ function Navbar({ onOpenSidebar, merchantName, darkMode, onToggleTheme, onLogout
           </div>
 
           <div className="nav-right">
-            <span className={`role-badge ${userRole}`}>
-              {userRole === "admin" ? "Admin" : "Merchant"}
-            </span>
             <NotificationBell />
             <ThemeToggle darkMode={darkMode} onToggle={onToggleTheme} />
             <ProfileMenu merchantName={userName} onLogout={onLogout} />

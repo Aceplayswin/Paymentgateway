@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
+import { FiAlertCircle, FiClock, FiUserCheck, FiUserPlus } from "react-icons/fi";
 import Badge from "../../components/Badge";
-import Pagination from "../../components/Pagination";
-import TableToolbar from "../../components/TableToolbar";
 import { useAdminNotifications } from "../../context/AdminNotificationContext";
 import {
   approveMerchant,
@@ -23,27 +22,15 @@ import {
   showActionSuccess,
 } from "../../utils/sweetAlert";
 import { showServerErrorToast } from "../../utils/toast";
+import { formatDate, formatDateTime, formatName, formatStatus, summariseQueue, timeAgo } from "./merchantFormat";
+import { DetailsDialog, MerchantCell, MerchantPage, MerchantTable, RowActions, TwoLines } from "./MerchantParts";
 
-const NEW_REQUEST_SEARCHABLE_KEYS = ["merchantCode", "username", "email", "phoneNumber"];
-const PAGE_SIZE = 8;
+const NEW_REQUEST_SEARCHABLE_KEYS = ["merchantCode", "firstName", "lastName", "username", "email", "phoneNumber"];
 
-function formatDate(value) {
-  if (!value) {
-    return "—";
-  }
-  return new Date(value).toLocaleString();
-}
-
-function formatName(merchant) {
-  const name = `${merchant.firstName || ""} ${merchant.lastName || ""}`.trim();
-  return name || merchant.username || "—";
-}
+const getRequestDate = (row) => row.approvalRequestedAt || row.createdAt;
 
 function NewRequest() {
   const { refresh: refreshNotifications } = useAdminNotifications();
-  const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
-  const [filteredRows, setFilteredRows] = useState([]);
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
@@ -70,13 +57,7 @@ function NewRequest() {
     loadRequests();
   }, [loadRequests]);
 
-  const totalPages = Math.max(1, Math.ceil(filteredRows.length / PAGE_SIZE));
-  const pagedRows = filteredRows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-
-  const handleFilteredRowsChange = useCallback((nextRows) => {
-    setFilteredRows(nextRows);
-    setPage(1);
-  }, []);
+  const closeDetails = useCallback(() => setSelectedMerchant(null), []);
 
   const handleApprove = async (row) => {
     if (actionLoading) {
@@ -141,155 +122,75 @@ function NewRequest() {
     }
   };
 
+  const queue = summariseQueue(rows, getRequestDate);
+  const ready = rows.length > 0 || (!loading && !errorMessage);
+
+  const columns = [
+    { label: "Merchant", render: (row) => <MerchantCell merchant={row} /> },
+    { label: "Account", render: (row) => <TwoLines main={row.merchantCode} sub={row.username} /> },
+    { label: "Phone", render: (row) => row.phoneNumber || "—" },
+    {
+      label: "Requested",
+      render: (row) => <TwoLines main={formatDate(getRequestDate(row))} sub={timeAgo(getRequestDate(row))} />,
+    },
+    { label: "Status", render: (row) => <Badge status={formatStatus(row.approvalStatus)} /> },
+    {
+      label: "Actions",
+      render: (row) => (
+        <RowActions
+          name={formatName(row)}
+          onView={() => setSelectedMerchant(row)}
+          onApprove={() => handleApprove(row)}
+          onReject={() => handleReject(row)}
+          disabled={actionLoading}
+        />
+      ),
+    },
+  ];
+
   return (
-    <section>
-      <header className="content-header">
-        <div>
-          <h1>New Request</h1>
-          <p>Review new merchant account applications and approve or reject them.</p>
-        </div>
-      </header>
-
-      <TableToolbar
-          title="Pending Merchant Requests"
-          searchValue={search}
-          onSearchChange={(value) => {
-            setSearch(value);
-            setPage(1);
-          }}
-          searchPlaceholder="Search requests..."
-          filterSections={newRequestFilterSections}
-          rows={rows}
-          searchableKeys={NEW_REQUEST_SEARCHABLE_KEYS}
-          onFilteredRowsChange={handleFilteredRowsChange}
-        >
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Merchant Code</th>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Phone</th>
-                <th>Username</th>
-                <th>Requested At</th>
-                <th>Status</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {loading ? (
-                <tr>
-                  <td colSpan={8} className="table-empty">
-                    Loading merchant requests...
-                  </td>
-                </tr>
-              ) : errorMessage ? (
-                <tr>
-                  <td colSpan={8} className="table-empty">
-                    {errorMessage}
-                  </td>
-                </tr>
-              ) : pagedRows.length === 0 ? (
-                <tr>
-                  <td colSpan={8} className="table-empty">
-                    No pending merchant requests found.
-                  </td>
-                </tr>
-              ) : (
-                pagedRows.map((row) => (
-                  <tr key={row.merchantId}>
-                    <td>{row.merchantCode}</td>
-                    <td>{formatName(row)}</td>
-                    <td>{row.email}</td>
-                    <td>{row.phoneNumber || "—"}</td>
-                    <td>{row.username}</td>
-                    <td>{formatDate(row.approvalRequestedAt || row.createdAt)}</td>
-                    <td>
-                      <Badge status={row.approvalStatus || "pending"} />
-                    </td>
-                    <td>
-                      <div className="merchant-actions">
-                        <button
-                          type="button"
-                          className="merchant-action-btn merchant-action-btn--view"
-                          onClick={() => setSelectedMerchant(row)}
-                        >
-                          View Details
-                        </button>
-                        <button
-                          type="button"
-                          className="merchant-action-btn merchant-action-btn--approve"
-                          onClick={() => handleApprove(row)}
-                          disabled={actionLoading}
-                        >
-                          Approve
-                        </button>
-                        <button
-                          type="button"
-                          className="merchant-action-btn merchant-action-btn--reject"
-                          onClick={() => handleReject(row)}
-                          disabled={actionLoading}
-                        >
-                          Reject
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        {!loading && filteredRows.length > 0 ? (
-          <Pagination currentPage={page} totalPages={totalPages} onPageChange={setPage} />
-        ) : null}
-      </TableToolbar>
+    <MerchantPage
+      title="New requests"
+      loading={loading}
+      kpis={[
+        {
+          label: "Waiting for approval",
+          value: ready ? queue.total : "–",
+          Icon: FiClock,
+          note: ready ? queue.oldestText : loading ? "Loading requests" : "Could not load",
+        },
+        { label: "New this week", value: ready ? queue.recent : "–", Icon: FiUserPlus, note: "Requested in the last 7 days" },
+        { label: "Waiting too long", value: ready ? queue.late : "–", Icon: FiAlertCircle, note: "3 days or more" },
+      ]}
+    >
+      <MerchantTable
+        title="Pending requests"
+        rows={rows}
+        columns={columns}
+        loading={loading}
+        errorMessage={errorMessage}
+        onRetry={loadRequests}
+        empty={{ Icon: FiUserCheck, title: "All done", text: "No merchant is waiting for approval." }}
+        searchPlaceholder="Search requests"
+        searchableKeys={NEW_REQUEST_SEARCHABLE_KEYS}
+        filterSections={newRequestFilterSections}
+      />
 
       {selectedMerchant ? (
-        <div className="admin-detail-modal" role="dialog" aria-modal="true" aria-label="Merchant details">
-          <div className="admin-detail-modal__card">
-            <header className="admin-detail-modal__header">
-              <div>
-                <h2>{formatName(selectedMerchant)}</h2>
-                <p>{selectedMerchant.email}</p>
-              </div>
-              <button
-                type="button"
-                className="admin-detail-modal__close"
-                onClick={() => setSelectedMerchant(null)}
-                aria-label="Close details"
-              >
-                ×
-              </button>
-            </header>
-            <dl className="admin-detail-modal__list">
-              <div>
-                <dt>Merchant Code</dt>
-                <dd>{selectedMerchant.merchantCode || "—"}</dd>
-              </div>
-              <div>
-                <dt>Username</dt>
-                <dd>{selectedMerchant.username || "—"}</dd>
-              </div>
-              <div>
-                <dt>Phone</dt>
-                <dd>{selectedMerchant.phoneNumber || "—"}</dd>
-              </div>
-              <div>
-                <dt>Requested At</dt>
-                <dd>{formatDate(selectedMerchant.approvalRequestedAt || selectedMerchant.createdAt)}</dd>
-              </div>
-              <div>
-                <dt>Status</dt>
-                <dd>{selectedMerchant.approvalStatus || "pending"}</dd>
-              </div>
-            </dl>
-          </div>
-        </div>
+        <DetailsDialog
+          label="Merchant details"
+          header={<MerchantCell merchant={selectedMerchant} />}
+          onClose={closeDetails}
+          items={[
+            { label: "Merchant code", value: selectedMerchant.merchantCode },
+            { label: "Username", value: selectedMerchant.username },
+            { label: "Phone", value: selectedMerchant.phoneNumber },
+            { label: "Requested", value: formatDateTime(getRequestDate(selectedMerchant)) },
+            { label: "Status", value: <Badge status={formatStatus(selectedMerchant.approvalStatus)} /> },
+          ]}
+        />
       ) : null}
-    </section>
+    </MerchantPage>
   );
 }
 

@@ -1,10 +1,8 @@
 import { useEffect, useState } from "react";
-import { FiEye, FiEyeOff } from "react-icons/fi";
+import { FiEye, FiEyeOff, FiLock, FiMail } from "react-icons/fi";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import AuthPageShell from "./components/auth/AuthPageShell";
-import LoginPromoPanel from "./components/auth/LoginPromoPanel";
+import AuthLegalNote from "./components/auth/AuthLegalNote";
 import { login as loginRequest } from "./services/auth";
-import "./styles/login.css";
 import { saveAuthSession } from "./utils/authStorage";
 import {
   getPostLoginPath,
@@ -31,9 +29,9 @@ function Login() {
   const [successMessage, setSuccessMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const isFormReady =
-    validateEmail(formData.email.trim().toLowerCase()) &&
-    validatePassword(formData.password);
+  const emailError = errorMessage === EMAIL_ERROR ? errorMessage : "";
+  const passwordError = errorMessage === PASSWORD_ERROR ? errorMessage : "";
+  const formError = emailError || passwordError ? "" : errorMessage;
 
   useEffect(() => {
     if (location.state?.message) {
@@ -123,132 +121,118 @@ function Login() {
   };
 
   return (
-    <AuthPageShell>
-      <div className="login-page__layout">
-        <LoginPromoPanel />
+    <>
+      <form className="auth-split__form" onSubmit={handleSubmit} autoComplete="on" aria-label="Login">
+        {successMessage ? (
+          <p className="ui-alert ui-alert--success" role="status">
+            {successMessage}
+          </p>
+        ) : null}
+        {formError ? (
+          <p className="ui-alert ui-alert--error" role="alert">
+            {formError}
+          </p>
+        ) : null}
 
-        <section className="login-card login-card--login" aria-label="Login form">
-          <h2 className="login-card__title">Sign in to your Business now</h2>
-
-          <form className="login-form" onSubmit={handleSubmit} autoComplete="on">
-            <div>
-              <label className="login-field-label" htmlFor="login-email">
-                Email ID
-              </label>
-              <input
-                id="login-email"
-                name="email"
-                type="email"
-                className="login-field-input"
-                placeholder="Enter Email ID"
-                value={formData.email}
-                onChange={handleChange}
-                autoComplete="username"
-                required
-                disabled={isSubmitting}
-              />
-            </div>
-
-            <div>
-              <label className="login-field-label" htmlFor="login-password">
-                Password
-              </label>
-              <div className="login-password-wrap">
-                <input
-                  id="login-password"
-                  name="password"
-                  type={showPassword ? "text" : "password"}
-                  className="login-field-input"
-                  placeholder="Enter password"
-                  value={formData.password}
-                  onChange={handleChange}
-                  autoComplete="current-password"
-                  required
-                  disabled={isSubmitting}
-                />
-                <button
-                  type="button"
-                  className="login-icon-btn"
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                  onClick={() => setShowPassword((previous) => !previous)}
-                  disabled={isSubmitting}
-                >
-                  {showPassword ? <FiEyeOff aria-hidden="true" /> : <FiEye aria-hidden="true" />}
-                </button>
-              </div>
-              <p className="login-field-hint">Minimum 8 characters with letters and numbers.</p>
-            </div>
-
-            <div className="login-form-row">
-              <label className="login-remember" htmlFor="remember-me">
-                <input
-                  id="remember-me"
-                  type="checkbox"
-                  checked={rememberMe}
-                  onChange={(event) => setRememberMe(event.target.checked)}
-                  disabled={isSubmitting}
-                />
-                Remember me
-              </label>
-
-              <button
-                type="button"
-                className="login-text-link"
-                onClick={() => navigate("/forgot-password")}
-                disabled={isSubmitting}
-              >
-                Forgot Password?
-              </button>
-            </div>
-
-            <p className="login-terms">
-              By continuing, you allow us to contact and assist in availing Payment services.{" "}
-              <Link className="login-text-link" to="/terms">
-                T&amp;C
-              </Link>{" "}
-              and{" "}
-              <Link className="login-text-link" to="/privacy">
-                Privacy Policy
-              </Link>{" "}
-              apply.
+        <div className="ui-field">
+          <label className="ui-label" htmlFor="login-email">
+            Email
+          </label>
+          <div className="ui-input-wrap">
+            <FiMail className="ui-input-icon" size={18} aria-hidden="true" />
+            <input
+              id="login-email"
+              name="email"
+              type="email"
+              className="ui-input"
+              placeholder="you@company.com"
+              value={formData.email}
+              onChange={handleChange}
+              autoComplete="username"
+              aria-invalid={Boolean(emailError)}
+              aria-describedby={emailError ? "login-email-error" : undefined}
+              required
+              disabled={isSubmitting}
+            />
+          </div>
+          {emailError ? (
+            <p className="ui-field-error" id="login-email-error" role="alert">
+              {emailError}
             </p>
+          ) : null}
+        </div>
 
+        <div className="ui-field">
+          <label className="ui-label" htmlFor="login-password">
+            Password
+          </label>
+          <div className="ui-input-wrap">
+            <FiLock className="ui-input-icon" size={18} aria-hidden="true" />
+            <input
+              id="login-password"
+              name="password"
+              type={showPassword ? "text" : "password"}
+              className="ui-input"
+              placeholder="Your password"
+              value={formData.password}
+              onChange={handleChange}
+              autoComplete="current-password"
+              aria-invalid={Boolean(passwordError)}
+              aria-describedby={passwordError ? "login-password-error" : undefined}
+              required
+              disabled={isSubmitting}
+            />
             <button
-              type="submit"
-              className={`login-submit-btn${isFormReady ? " is-ready" : ""}`}
+              type="button"
+              className="ui-icon-btn"
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              onClick={() => setShowPassword((previous) => !previous)}
               disabled={isSubmitting}
             >
-              {isSubmitting ? "Signing in..." : "Login"}
+              {showPassword ? (
+                <FiEyeOff size={20} aria-hidden="true" />
+              ) : (
+                <FiEye size={20} aria-hidden="true" />
+              )}
             </button>
-
-            <div className="login-message-slot">
-              {successMessage ? (
-                <p className="login-message login-message--success">{successMessage}</p>
-              ) : null}
-              {errorMessage ? (
-                <p className="login-message login-message--error">{errorMessage}</p>
-              ) : null}
-            </div>
-          </form>
-
-          <div className="login-card__footer">
-            <p className="login-card__switch">
-              Don&apos;t have an account?{" "}
-              <button
-                type="button"
-                className="login-text-link"
-                onClick={() => navigate("/register")}
-              >
-                Sign up
-              </button>
-            </p>
-            <p className="login-card__disclaimer">
-              Casypay Limited is a RBI authorised Payment Aggregator.
-            </p>
           </div>
-        </section>
-      </div>
-    </AuthPageShell>
+          {passwordError ? (
+            <p className="ui-field-error" id="login-password-error" role="alert">
+              {passwordError}
+            </p>
+          ) : null}
+        </div>
+
+        <div className="auth-split__row">
+          <label className="ui-check" htmlFor="remember-me">
+            <input
+              id="remember-me"
+              type="checkbox"
+              checked={rememberMe}
+              onChange={(event) => setRememberMe(event.target.checked)}
+              disabled={isSubmitting}
+            />
+            Remember me
+          </label>
+          <Link className="ui-link" to="/forgot-password">
+            Forgot password?
+          </Link>
+        </div>
+
+        <button type="submit" className="ui-btn ui-btn--primary ui-btn--block" disabled={isSubmitting}>
+          {isSubmitting ? "Logging in..." : "Login"}
+        </button>
+
+        <p className="auth-split__note">
+          Don&apos;t have an account?{" "}
+          <Link className="ui-link" to="/register">
+            Sign Up
+          </Link>
+        </p>
+      </form>
+
+      <AuthLegalNote />
+    </>
   );
 }
 

@@ -119,6 +119,32 @@ export async function confirmMerchantApproval({
   return result.isConfirmed;
 }
 
+export async function confirmDeactivateGateway(gatewayName) {
+  const result = await Swal.fire({
+    ...baseConfig(),
+    title: "Deactivate gateway",
+    html: `
+      <p class="swal-message">
+        Are you sure you want to deactivate ${merchantNameHtml(gatewayName)}?
+      </p>
+      <p class="swal-submessage">
+        Payments will stop going through it.
+      </p>
+    `,
+    icon: "warning",
+    iconColor: "#f59e0b",
+    showCancelButton: true,
+    confirmButtonText: "Deactivate",
+    cancelButtonText: "Cancel",
+    customClass: {
+      ...baseConfig().customClass,
+      confirmButton: "swal-btn swal-btn-reject",
+    },
+  });
+
+  return result.isConfirmed;
+}
+
 export function showActionLoading(title = "Processing...") {
   return Swal.fire({
     ...baseConfig(),

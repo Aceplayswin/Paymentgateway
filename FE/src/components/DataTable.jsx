@@ -13,16 +13,22 @@ import {
   createEmptyFilters,
 } from "../utils/filterUtils";
 
+// One shared empty list. A new [] on every render would reset the filters in an endless loop,
+// which also stops the router from opening another page.
+const EMPTY_LIST = [];
+
 function DataTable({
   title,
   rows,
   columns,
-  searchableKeys = [],
-  filterOptions = [],
+  searchableKeys = EMPTY_LIST,
+  filterOptions = EMPTY_LIST,
   filterKey = "status",
   filterSections: customFilterSections,
   pageSize = 5,
   showExport = true,
+  actions = null,
+  emptyText = "",
 }) {
   const filterSections = useMemo(
     () => customFilterSections || buildFilterSections({ filterKey, filterOptions }),
@@ -126,6 +132,7 @@ function DataTable({
                 Export
               </button>
             ) : null}
+            {actions}
           </div>
         </header>
 
@@ -151,7 +158,7 @@ function DataTable({
                         </td>
                       );
                     }
-                    return <td key={column.key}>{value}</td>;
+                    return <td key={column.key}>{column.render ? column.render(row) : value}</td>;
                   })}
                   <td>
                     <button type="button" className="icon-view" onClick={() => setSelectedRow(row)}>
@@ -163,6 +170,7 @@ function DataTable({
               ))}
             </tbody>
           </table>
+          {emptyText && !filteredRows.length ? <p className="table-empty">{emptyText}</p> : null}
         </div>
 
         <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} />

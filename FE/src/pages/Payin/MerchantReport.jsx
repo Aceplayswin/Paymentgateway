@@ -36,24 +36,25 @@ function MerchantReport() {
     <section>
       <PageFilterHeader
         title="Merchant Report"
-        subtitle="Performance and growth analytics with export-ready reporting view."
         filterSections={reportFilterSections}
       >
-        <ChartCard title="Merchant Revenue Report" subtitle="Date filter and export actions can be plugged in">
-          {loading ? (
-            <p>Loading chart...</p>
-          ) : (
-            <ResponsiveContainer width="100%" height={280}>
-              <LineChart data={revenueOverview}>
-                <CartesianGrid strokeDasharray="3 3" stroke={chartTheme.grid} />
-                <XAxis dataKey="name" stroke={chartTheme.axis} />
-                <YAxis stroke={chartTheme.axis} />
-                <Tooltip contentStyle={chartTheme.tooltipStyle} />
-                <Line type="monotone" dataKey="revenue" stroke="#2563EB" strokeWidth={3} />
-              </LineChart>
-            </ResponsiveContainer>
-          )}
-        </ChartCard>
+        {(filterButton) => (
+          <ChartCard title="Merchant Revenue Report" subtitle="Performance and growth analytics" actions={filterButton}>
+            {loading ? (
+              <p>Loading chart...</p>
+            ) : (
+              <ResponsiveContainer width="100%" height={280}>
+                <LineChart data={revenueOverview}>
+                  <CartesianGrid strokeDasharray="3 3" stroke={chartTheme.grid} />
+                  <XAxis dataKey="name" stroke={chartTheme.axis} />
+                  <YAxis stroke={chartTheme.axis} />
+                  <Tooltip contentStyle={chartTheme.tooltipStyle} />
+                  <Line type="monotone" dataKey="revenue" stroke="#2563EB" strokeWidth={3} />
+                </LineChart>
+              </ResponsiveContainer>
+            )}
+          </ChartCard>
+        )}
       </PageFilterHeader>
     </section>
   );

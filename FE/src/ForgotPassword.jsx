@@ -150,9 +150,7 @@ function ForgotPassword() {
                 Sign in
               </button>
             </p>
-            <p className="login-card__disclaimer">
-              Casypay Limited is a RBI authorised Payment Aggregator.
-            </p>
+           
           </div>
         </section>
       </div>

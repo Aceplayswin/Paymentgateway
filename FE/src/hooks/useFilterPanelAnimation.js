@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
-const PANEL_TRANSITION_MS = 350;
+// Same speed as the sidebar slide (--sidebar-speed in sidebar.css).
+const PANEL_TRANSITION_MS = 400;
 
 export function useFilterPanelAnimation(open) {
   const [mounted, setMounted] = useState(false);
@@ -9,8 +10,10 @@ export function useFilterPanelAnimation(open) {
   useEffect(() => {
     if (open) {
       setMounted(true);
-      const frame = window.requestAnimationFrame(() => {
-        setVisible(true);
+      // Two frames: the first draws the panel closed (width 0), the second opens it,
+      // so the browser has a start point and the width slides instead of jumping.
+      let frame = window.requestAnimationFrame(() => {
+        frame = window.requestAnimationFrame(() => setVisible(true));
       });
       return () => window.cancelAnimationFrame(frame);
     }

@@ -57,11 +57,16 @@ The one notes file for this project: design rules, the user's editing and testin
 | Security section | `FE/src/landing/security.css`, `components/Security.jsx`, `FE/src/assets/security-card-lock.webp` (3D render, transparent background) | uses `--brand` |
 | Decorative QR pattern (Checkout) | `FE/src/utils/qrPattern.js` | |
 | Login, sign up | `FE/src/styles/auth.css`, `FE/src/components/auth/AuthSplitLayout.jsx`, `FE/src/assets/auth-phone-cards.webp` (3D render, transparent background) | uses `--ui-*` |
-| Dashboard home (admin and merchant) | `FE/src/styles/dashboard-home.css`, `FE/src/pages/Dashboard/Home.jsx`, `DashboardParts.jsx` (cards, panels, empty states), `dashboardFormat.js` (rupee, trends, filling empty months and days), `FE/src/assets/dashboard-cards.webp` (3D render, transparent background) | uses `--ui-*` |
+| Dashboard home (admin and merchant) | `FE/src/styles/dashboard-home.css`, `FE/src/pages/Dashboard/Home.jsx`, `DashboardParts.jsx` (cards, panels, empty states), `dashboardFormat.js` (rupee, trends, filling empty months and days), Recent transactions uses `MerchantTable` inside a `.merchant-page` wrapper, `FE/src/assets/dashboard-cards.webp` (3D render, transparent background) | uses `--ui-*` |
 | New requests, KYC requests, All merchants | `FE/src/styles/merchant-pages.css` (on top of `dashboard-home.css`), `FE/src/pages/Merchant/MerchantParts.jsx` (page, table, row buttons: reuse for other list pages), `merchantFormat.js` | uses `--ui-*` |
-| Seven Payin pages (Transactions, Summary, Refund Callback, Settlements, Sales Report, Chargebacks & Liens, Complaints) | Same style file as the merchant pages, `FE/src/pages/Payin/PayinParts.jsx` (`PayinListPage`: cards, table, details window for a list page), `payinFormat.js`. `LeadCell`, `ViewButton` and `DetailsDialog` are in `MerchantParts.jsx` | uses `--ui-*` |
+| Seven Payin pages (Transactions, Summary, Refund Callback, Settlements, Sales Report, Chargebacks & Liens, Complaints) | Same style file as the merchant pages, `FE/src/pages/Payin/PayinParts.jsx` (`PayinListPage`: cards, table, details window for a list page), `payinFormat.js`, `PayinCharts.jsx` (volume, revenue and payment method charts, loading and error blocks; shared by Sales Report and Reports). `LeadCell`, `ViewButton` and `DetailsDialog` are in `MerchantParts.jsx` | uses `--ui-*` |
+| Payout pages: Transactions, IP Whitelist, Ledger (`/payout/...`) | Same style file as the merchant pages, `FE/src/pages/Payout/*.jsx` on `PayinListPage` (its `actions` prop replaces the Export button) | uses `--ui-*` |
+| Payout Balance (`/payout/balance`) | `FE/src/pages/Payout/Balance.jsx`; the split card is `.balance-split` in `merchant-pages.css` | uses `--ui-*` |
 | Gateway (`/admin/gateway`) | Same style file as the merchant pages, `FE/src/pages/Gateway/AdminGatewayPage.jsx`; the confirm window is `confirmDeactivateGateway` in `utils/sweetAlert.js` | uses `--ui-*` |
-| Sidebar and its movement | `FE/src/styles/sidebar.css`, `FE/src/layout/Sidebar.jsx`, `sidebarMotion.js` (list of cards that glide), `DashboardLayout.jsx` (open and close) | `--ds-*` |
+| Profile (`/profile`) | `FE/src/styles/profile.css`, `FE/src/pages/Profile/ProfilePage.jsx` (data stays in the browser through `utils/profileStorage.js`). The old `.profile-*` rules in `index.css` are no longer used by it | uses `--ui-*` |
+| Settings (`/settings`, `/settings/security`) | `FE/src/styles/settings.css` (overrides the old `.settings-*`, `security-*` and `ds-*` form rules in `index.css`, scoped to `.settings-page`), `FE/src/pages/shared/SettingsLayout.jsx` (side card: account, menu, "Your settings" summary read from `utils/generalSettingsStorage.js`), `FE/src/components/settings/GeneralSettingsContent.jsx` (theme preview tiles, retention pills), `SecuritySettingsContent.jsx` (unchanged markup) | uses `--ui-*` |
+| Table filter panel and its slide | `FE/src/components/FilterPanel.jsx`, `FilterLayout.jsx`, `hooks/useFilterPanelAnimation.js`; styles `.filter-panel*`, `.filter-layout*` and `--filter-panel-*` in `FE/src/index.css` | |
+| Sidebar and its movement | `FE/src/styles/sidebar.css`, `FE/src/layout/Sidebar.jsx`, `DashboardLayout.jsx` (open and close) | `--ds-*` |
 | Top bar, other dashboard pages and shared components | `FE/src/index.css` | `--ds-*`, plus hardcoded hex values |
 | Forgot password, legal pages | `FE/src/styles/login.css`, `legal.css` | `--auth-*` |
 | Onboarding, KYC, dialogs | `FE/src/styles/onboarding.css`, `kyc.css`, `sweetalert.css` | |
@@ -85,8 +90,8 @@ To change the brand colour, update `--brand*` and `--ui-brand*`, then search `FE
 | `--fs-base` | 14px | normal text, menu, buttons, fields |
 | `--fs-md` | 15px | card titles |
 | `--fs-lg` | 18px | section titles |
-| `--fs-xl` | 20px | window and small page titles |
-| `--fs-2xl` | 24px | main numbers in cards |
+| `--fs-xl` | 20px | window and small page titles, number card figures |
+| `--fs-2xl` | 24px | the figure inside the success ring |
 
 - The one larger number is the dashboard home panel (32 to 42px). Form fields stay 16px on phones.
 - The landing page keeps its own larger sizes, because it is a marketing page.
@@ -103,10 +108,11 @@ To change the brand colour, update `--brand*` and `--ui-brand*`, then search `FE
 - Dashboard home: 12-column grid, 20px gaps (14px on phones), 20px card radius. Columns follow the width of the content area (container query), because the sidebar can be open or collapsed.
 - **No page behind the login has a title row**: no page title, description or Refresh button at the top. The page starts with its first card. Keep `<h1 className="ui-visually-hidden">` for screen readers. Page buttons go inside a card: table bar (`actions` of `DataTable`), chart header (`actions` of `ChartCard`) or card header. A failed load shows a "Try again" button.
 - Dashboard list pages: three equal white number cards (on phones the first is full width and the other two share a row), then the table. No blue panel. The first column is the row heading (icon or letter, name, ID) and becomes the centred heading of the card on small screens. Row buttons are 36px pills (40px in cards).
+- Number cards (`KpiCard`, `.dash-kpi`, the only number card in the project) are compact: 16px by 18px padding, 34px icon, 20px figure (18px on phones), about 100px tall on desktop. The user found the earlier 133px cards too big. Their loading placeholder (`.dash-skeleton--kpi`) has the same height, and `.payin-panels` subtracts their height to reach the bottom of the window.
 - Number cards must be true. When the API sends only part of the records, the first card shows the real total and the others say "In the latest 100".
-- Pages with charts instead of a table: the three number cards, then a wide card beside a smaller one (`.payin-panels`), which reach the bottom of the window on desktop. Their content fills the card.
-- Sidebar opens and closes with the panel button at the left of the top bar (the same place as the phone menu button); the choice is remembered. Width is `--sidebar-width`: 272px open, 72px closed. Icons must keep the same position in both, and an open group stays open as icons. The movement uses the browser's View Transitions: never animate the page width itself, because cards and charts then redraw on every step. If a new page has its own kind of card, add its class to `sidebarMotion.js`.
-- Top bar 72px. No Admin or Merchant label in the top bar. The account button is a white pill with avatar, name and arrow (avatar only up to 768px). Everything in the top bar (search, buttons, account) has one height, `--topbar-control` in `index.css`: 44px, 40px up to 768px wide. The current page in the sidebar is a solid blue row with white text.
+- Pages with charts instead of a table: the three number cards, then a wide card beside a smaller one (`.payin-panels`), which reach the bottom of the window on desktop. Their content fills the card. With two rows (Reports) add `.payin-panels--rows` and the page scrolls.
+- Sidebar opens and closes with the panel button at the left of the top bar (the same place as the phone menu button); the choice is remembered. Width is `--sidebar-width`: 272px open, 72px closed. Icons must keep the same position in both, and an open group stays open as icons. The movement is a real CSS slide: `--sidebar-width` is registered with `@property` and transitions over 0.4s on `.dashboard-shell` (desktop only, `sidebar.css`); the grid column reads it every frame, so the main screen grows and shrinks with it. Transitioning `grid-template-columns` directly does not animate in Chrome. The slide ignores `prefers-reduced-motion`, because the user's Windows has animation effects off and they still want the slide. Names fade out while closing and fade in after a short delay while opening; rows clip their own text and never change padding. Do not go back to View Transitions (snapshots of the page): the user saw that as jumping. The table filter panel slides the same way (0.4s, same curve, runs with reduced motion, contents keep their width and fade); keep the two in step. The sidebar has no footer and no Logout button; Logout lives only in the account menu in the top bar.
+- Top bar 72px. No Admin or Merchant label and no notification bell in the top bar (the user hid it; `components/NotificationBell.jsx` is kept but not used). From left: sidebar button, search, then theme button and account. The account button is a white pill with avatar, name and arrow (avatar only up to 768px). Everything in the top bar (search, buttons, account) has one height, `--topbar-control` in `index.css`: 44px, 40px up to 768px wide. The current page in the sidebar is a solid blue row with white text.
 - Never give a form card a fixed height; use a minimum height.
 - Login and sign up share one layout route (`AuthSplitLayout` in `App.jsx`) and one card height, `--auth-card-height` (640px) in `auth.css`. If a field is added, raise that value so both cards stay equal.
 
@@ -118,7 +124,7 @@ To change the brand colour, update `--brand*` and `--ui-brand*`, then search `FE
 - Short cards (stats, metrics, tags, contact) sit two per row on phones, not one tall column.
 - Form fields use 16px text on phones, so iPhones do not zoom in when a field is tapped.
 - Merchant tables turn into cards when the table box is under 900px wide, so Approve and Reject are never hidden by sideways scrolling.
-- Search fills the row; Filter and Export share the row below.
+- Search fills the row; the table buttons sit two per row below it (four buttons make a 2 × 2 block). Below 360px they lose their icons so labels stay on one line.
 - Full desktop menu from 1025px, hamburger menu below that.
 
 ## Status
@@ -129,8 +135,11 @@ To change the brand colour, update `--brand*` and `--ui-brand*`, then search `FE
 | Landing "Trusted by", Features heading, Global coverage, Payment methods, Checkout (replaced the API section), Security, blue banner, Contact | Redesigned to use the full width |
 | Dashboard home (`/dashboard/admin`, `/dashboard/merchant`), sidebar, top bar | Redesigned in the landing style |
 | New requests, KYC requests, All merchants (`/merchant/new-request`, `/merchant/kyc-requests`, `/merchant/all`) | Redesigned like the dashboard home |
-| The seven Payin pages (`/payin/...`, listed in the file table) | Redesigned like the merchant pages |
+| The seven Payin pages (`/payin/...`, listed in the file table) and Reports (`/payin/reports`) | Redesigned like the merchant pages |
 | Gateway (`/admin/gateway`) | Redesigned like the merchant pages |
+| The four Payout pages (`/payout/transactions`, `ip-whitelist`, `ledger`, `balance`) | Redesigned like the Payin pages; Balance is laid out like Payin Summary |
+| Profile (`/profile`) | Redesigned in the dashboard style: summary card beside the details card, same height |
+| Settings (`/settings`, `/settings/security`) | Redesigned like Profile: side card beside the settings cards, same height |
 | Rest of landing, other dashboard pages | Blue palette and mobile layout done, desktop layout unchanged |
 | Forgot password, OTP, reset password, onboarding, KYC, legal | Old layout, already blue, fits on mobile |
 
@@ -138,9 +147,11 @@ Known issue: the landing contact form does not send anything. It waits 800ms and
 
 Known issue: the API multiplies the admin chart figures (`ADMIN_REVENUE_SCALE` 2.4 and `ADMIN_VOLUME_SCALE` 3.2 in `API/utils/payinAnalytics.js`), so the admin revenue and volume charts do not match the real totals in the cards. Backend change, needs the user's decision.
 
-Known issue: the top bar search, the Export button on tables and the Filter on Sales Report do nothing yet.
+Known issue: the top bar search, the Export button on tables, the Filter on Sales Report and Reports, and the Payout buttons (Add IP, Delete IP, Enable / Disable, Download Ledger, Transfer Funds, Withdraw) do nothing yet.
 
 Known issue: the API works out "Avg Ticket" on Payin Summary as the last 30 days of revenue divided by all successful payments ever, so the average is too low. Backend change.
+
+Known issue: on Settings > Security, Update Password does nothing, the two-factor switches are not saved, and Login activity is three fixed example rows. They need API endpoints.
 
 Known issue: the Amount Range filter on payments reads "7,350.50" as 735050 (`parseInrAmount` in `FE/src/utils/filterUtils.js`).
 
@@ -160,6 +171,7 @@ Known issue: the Amount Range filter on payments reads "7,350.50" as 735050 (`pa
 - Wants related pages to look like one product. Login and sign up share one layout, and every page follows the landing page style.
 - Nothing may jump when switching between related pages. Header, panel, card and title stay in the same place; only the form changes.
 - Rejects anything plain or AI-looking. A code sample does not count as a graphic; show real payment logos and checkout screens. Flat boxes with icons are "not looking good at all"; use realistic 3D pictures of real objects (glossy card with metal chip, steel padlock) with proper light and shadow.
+- On phones the dashboard home hero has **no blue panel**: it is transparent, straight on the page background, with dark text, a green or blue trend chip, the 3D cards on a soft blue dotted glow, then two equal buttons (solid blue Transactions, white Sales report). On upright phones (up to 479px) it is a portrait, 2:3, with the picture filling the middle; a square-looking hero was not wanted. Tablet and desktop keep the blue panel. Earlier phone versions with a blue box, or a darker strip inside it, were "boxy" and "not looking good".
 - The dashboard home should look premium, like a senior developer built it, in the landing page style: a blue panel with 3D art, one clear main number, then charts. There, a plain grid of equal stat cards is "so generic".
 - **The blue panel with 3D art belongs on the dashboard home only.** Do not add it to any other page behind the login; use plain white number cards there. Login, sign up and the landing page keep their own graphics.
 - Uses only blue. No purple and no blue-purple gradient.
@@ -187,7 +199,7 @@ Dev servers are usually already running: FE on 5173, API on 3000. Do not start a
 Node comes from fnm. In PowerShell run `fnm env --shell powershell | Out-String | Invoke-Expression` first.
 
 1. From `FE/`: `npm run build` passes.
-2. `npm run lint` gives no new problems. Baseline: 37 errors, 3 warnings.
+2. `npm run lint` gives no new problems. Baseline: 34 errors, 3 warnings.
 3. No purple. From the repo root, this must print nothing:
    ```
    grep -rniE "8b5cf6|7c3aed|6d28d9|5b21b6|4f46e5|6366f1|a78bfa|c084fc|ede9fe|139, 92, 246|124, 58, 237" FE/src --include=*.css --include=*.jsx --include=*.js
@@ -200,22 +212,6 @@ Node comes from fnm. In PowerShell run `fnm env --shell powershell | Out-String 
 
 | Date | What the user asked or said | What to remember |
 |---|---|---|
-| 2026-12-21 | Login looks AI-generated; card sizes and gaps differ | Professional and uniform |
-| 2026-12-21 | Login and sign up look different from each other | Related pages share one layout and graphic |
-| 2026-12-21 | New login "not good at all"; add payment graphics, match the landing page | Landing page style, rich payment graphics |
-| 2026-12-21 | Remove "Enterprise payment infrastructure" and use the empty space | Fill the gap after removing something |
-| 2026-12-21 | Make a proper iPhone screen so it looks authentic | Realistic device detail |
-| 2026-12-21 | Remove the blue-purple palette, use only blue | Blue only |
-| 2026-12-21 | Remove the "UPI · Live" and "T+1 Settlement" labels | No floating labels around graphics |
-| 2026-12-21 | "Still it has empty space, use it" beside the iPhone | Check for gaps before handing over |
-| 2026-12-21 | Remove the three payment cards beside the iPhone, "not looking good"; use the text to fill the space | Use existing content before adding new elements |
-| 2026-12-21 | Track my editing and testing style | Record it as it shows up |
-| 2026-12-21 | Keep CLAUDE.md and memory.md in one file, updated after every edit | This is the only notes file; do not create others |
-| 2026-12-21 | Hero headline is "so big", keep it professional | Fill space with width and spacing, not huge type |
-| 2026-12-21 | "Trusted by" section has too much empty space; always watch space and uniformity; make the whole site mobile responsive | Space, uniformity and mobile are checked on every edit |
-| 2026-12-21 | Contact cards "not looking good" (short info card beside a tall form) | Neighbouring cards share one height; one card per item, same gap |
-| 2026-12-21 | "Everything your payment operations team needs" heading (title left, text right) "is not looking good" | Centred heading like the other sections |
-| 2026-12-21 | Global coverage: "same height card and component with better graphics" | Real dotted world map with payment routes, both sides one height; map labels never overlap |
 | 2026-12-21 | Fix squeezed banner buttons and narrow Analytics stat cards | Banner centred, buttons in one row; Analytics was removed later |
 | 2026-12-21 | Payment methods has too much empty space and weak graphics; remove the API section and put better graphics there | Logo tiles that fill the card; Checkout illustration instead of a code sample. The header link "Developers" became "Checkout" |
 | 2026-12-21 | Put the Checkout screen inside the iPhone, with better UI | Same iPhone body as the hero; the payment steps run beside it |
@@ -240,6 +236,22 @@ Node comes from fnm. In PowerShell run `fnm env --shell powershell | Out-String 
 | 2026-12-21 | The seven Payin pages: "use the same UI" as New Request, KYC Requests and All Merchants, no 3D blue panel, "it is only for dashboard" | One shared list page; new list pages must reuse it. Summary and Sales Report have number cards and two cards that fill the window |
 | 2026-12-21 | Gateway page: "change this page as you change other page" | Three number cards, then a wide gateway card beside a setup check. Details are rows with icons, not big boxes with little in them. Browser pop-ups become the site's own confirm window |
 | 2026-12-21 | Update `.gitignore` | `API/uploads/` (KYC documents) is ignored. 22 older KYC images are still in Git; the next deploy after untracking them also deletes them on the server, so back them up there first |
+| 2026-12-22 | Reports page: "change the UI like previous" | Same number cards as Sales Report, then revenue chart beside a list of links to the other reports, then volume beside payment methods. Text that only describes a report becomes a link to it |
+| 2026-12-23 | Sidebar still "not smooth": close smoothly while the main screen expands, open slowly while it shrinks | It was not animating at all: reduced motion (Windows animations off) and `grid-template-columns` not interpolating. Now an animated `@property --sidebar-width`, 0.4s, measured at 60fps in Chrome |
+| 2026-12-23 | Sidebar "is jumping" when it opens and closes, make it smooth; no API changes | Replaced View Transitions with a real width slide of the sidebar column and fading names; `sidebarMotion.js` removed |
+| 2026-12-23 | Sidebar: "remove the logout button from here" | Sidebar footer and Logout removed; Logout stays in the top bar account menu. The menu list now runs to the bottom of the sidebar |
+| 2026-12-23 | Payout Transactions "is not mobile responsive" (empty table with a sideways header on a phone) | Moved onto the shared `PayinListPage`: three number cards, rows become cards, designed empty and error states. Old `DataTable` pages are the ones that break on phones; move them to the shared list page |
+| 2026-12-23 | Make IP Whitelist, Ledger and Balance mobile responsive too | IP Whitelist and Ledger moved onto `PayinListPage`, keeping their own buttons. Balance: three balance cards, recent ledger entries beside a balance split card holding Transfer Funds and Withdraw. Payout amounts show as ₹ |
+| 2026-12-23 | Dashboard home hero on a phone "is not looking good" | Phone-only redesign in `dashboard-home.css` (below 640px): figure on top, cards tighter on a dotted glow, equal buttons in a footer strip. Desktop and tablet unchanged |
+| 2026-12-23 | "The boxy design of blue is not looking good" (phone hero) | Removed the darker button strip and its line; buttons sit on the blue, with softer lighting across the panel |
+| 2026-12-23 | Phone hero: "make it transparent for mobile" | Below 640px the hero has no blue background or shadow; text, chip and buttons switch to page colours. Tablet and desktop unchanged |
+| 2026-12-23 | Phone hero "looking 1:1, make it like 2:4 or 2:3" | `aspect-ratio: 2 / 3` up to 479px wide, the picture row grows; from 480px to 639px natural height, so a wide phone has no empty band |
+| 2026-12-23 | Dashboard "Recent transactions" table: make it mobile responsive | Swapped the old `DataTable` (sideways scroll) for the shared `MerchantTable`: rows become cards below 900px, customer and ID as the heading, 5 per page. Any table still on `DataTable` scrolls sideways on phones; move it to `MerchantTable` |
+| 2026-12-23 | Number cards: "make this card a little bit smaller, across the project" | Padding, icon, figure and gaps reduced in `dashboard-home.css`; applies to the dashboard home and every list page |
+| 2026-12-23 | Profile page: "update this, with same card and view with better UI" | Same two cards. Summary: solid avatar, contact rows with icon tiles, a real completeness meter at the bottom. Details: fields in groups of three (Identity, Contact, Work), bio below, readable view mode, pill buttons. Both cards reach the window bottom on desktop |
+| 2026-12-23 | Settings: "also do the same" as Profile | Side card (account, General / Security menu, "Your settings" with real saved values and icons, View profile) beside the cards, same height. Theme as light and dark preview tiles, one-setting cards in pairs of equal height, retention as four pills, password fields New and Confirm side by side. On tablets the side card splits into two columns so nothing is left empty |
+| 2026-12-23 | "The filter open and close animation should fix as sidebar" | Opening jumped (panel added and opened in one frame) and closing snapped with reduced motion (`landing.css` shortens all transitions). Now two frames before opening, 0.4s with the sidebar curve, durations restored with `!important` under reduced motion, contents fixed at panel width and fading |
+| 2026-12-23 | "Hide the notification from topbar" | Bell removed from `Navbar.jsx`; the component file stays. Sidebar counts for pending merchants are unchanged |
 
 ## Prompt for UI changes
 

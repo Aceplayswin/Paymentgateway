@@ -15,7 +15,6 @@ import {
   FiHelpCircle,
   FiKey,
   FiList,
-  FiLogOut,
   FiRefreshCcw,
   FiShield,
   FiTerminal,
@@ -75,7 +74,7 @@ const menuConfig = [
   { label: "Reports", icon: FiFileText, path: "/payin/reports", roles: ["admin", "merchant"] },
 ];
 
-function Sidebar({ collapsed, mobileOpen, onCloseMobile, onLogout }) {
+function Sidebar({ collapsed, mobileOpen, onCloseMobile }) {
   const { pathname } = useLocation();
   // Merchants starts open, and so does the group of the current page.
   const [openSections, setOpenSections] = useState(() =>
@@ -210,13 +209,6 @@ function Sidebar({ collapsed, mobileOpen, onCloseMobile, onLogout }) {
             );
           })}
         </nav>
-
-        <div className="sidebar-footer">
-          <button type="button" className="logout-link" onClick={onLogout} data-tip="Logout">
-            <FiLogOut />
-            <span className="sidebar-label">Logout</span>
-          </button>
-        </div>
 
         {tip && collapsed ? (
           <span className="sidebar-tip" style={{ top: tip.top }} aria-hidden="true">

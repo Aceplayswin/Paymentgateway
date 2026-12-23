@@ -8,6 +8,13 @@ import { splitDateTime } from "./payinFormat";
 // The most rows the API returns in one call.
 const ROW_LIMIT = 100;
 
+const EXPORT_BUTTON = (
+  <button type="button" className="outline-btn">
+    <FiDownload aria-hidden="true" />
+    Export
+  </button>
+);
+
 export function Money({ value }) {
   return <strong className="dash-amount">{toRupee(value)}</strong>;
 }
@@ -19,7 +26,8 @@ export function DateLines({ value }) {
 
 /* One layout for the five payin lists: three number cards, then the table.
    "readKpis" gets the loaded rows and the number of records that exist.
-   "leadColumn" is the first cell of a row and the heading of its details window. */
+   "leadColumn" is the first cell of a row and the heading of its details window.
+   "actions" are the buttons in the table bar; Export when left out. */
 export function PayinListPage({
   title,
   tableTitle,
@@ -33,6 +41,7 @@ export function PayinListPage({
   searchPlaceholder,
   searchableKeys,
   filterSections,
+  actions = EXPORT_BUTTON,
 }) {
   const [{ rows, total }, setList] = useState({ rows: [], total: 0 });
   const [loading, setLoading] = useState(true);
@@ -98,12 +107,7 @@ export function PayinListPage({
         searchPlaceholder={searchPlaceholder}
         searchableKeys={searchableKeys}
         filterSections={filterSections}
-        actions={
-          <button type="button" className="outline-btn">
-            <FiDownload aria-hidden="true" />
-            Export
-          </button>
-        }
+        actions={actions}
       />
 
       {selectedRow ? (

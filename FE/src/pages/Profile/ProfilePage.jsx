@@ -21,6 +21,8 @@ import {
   saveUserProfile,
 } from "../../utils/profileStorage";
 import { showServerErrorToast, showServerSuccessToast } from "../../utils/toast";
+import "../../styles/dashboard-home.css";
+import "../../styles/profile.css";
 
 const DEPARTMENTS = [
   "Management",
@@ -29,6 +31,44 @@ const DEPARTMENTS = [
   "Engineering",
   "Customer Support",
 ];
+
+// Three fields per group, so every row of the form is full.
+const SECTIONS = [
+  {
+    title: "Identity",
+    fields: [
+      { name: "fullName", label: "Full name", autoComplete: "name" },
+      { name: "username", label: "Username", autoComplete: "username" },
+      { name: "dateOfBirth", label: "Date of birth", type: "date" },
+    ],
+  },
+  {
+    title: "Contact",
+    fields: [
+      { name: "email", label: "Email address", type: "email", autoComplete: "email" },
+      { name: "phone", label: "Phone number", type: "tel", autoComplete: "tel" },
+      { name: "location", label: "Location" },
+    ],
+  },
+  {
+    title: "Work",
+    fields: [
+      { name: "jobTitle", label: "Job title" },
+      { name: "department", label: "Department", options: DEPARTMENTS },
+      { name: "joinDate", label: "Join date", type: "date" },
+    ],
+  },
+];
+
+// "2024-01-15" becomes "15 Jan 2024". Anything else is shown as it is.
+function formatDate(value) {
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(String(value)) ? new Date(`${value}T00:00:00`) : null;
+  return date && !Number.isNaN(date.getTime())
+    ? date.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })
+    : value;
+}
+
+const COUNTED_FIELDS = [...SECTIONS.flatMap((section) => section.fields.map((field) => field.name)), "bio"];
 
 function ProfilePage() {
   const userRole = getUserRole();
@@ -55,6 +95,9 @@ function ProfilePage() {
 
   const isActive =
     isAdmin || !onboarding || onboarding.kycStatus === KYC_STATUS.APPROVED;
+
+  const filled = COUNTED_FIELDS.filter((name) => String(formData[name] ?? "").trim()).length;
+  const completeness = Math.round((filled / COUNTED_FIELDS.length) * 100);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -139,24 +182,61 @@ function ProfilePage() {
     }
   };
 
+  const details = [
+    { label: "Email", value: formData.email, Icon: FiMail },
+    { label: "Phone", value: formData.phone, Icon: FiPhone },
+    { label: "Location", value: formData.location, Icon: FiMapPin },
+    { label: "Joined", value: formatDate(formData.joinDate), Icon: FiCalendar },
+  ];
+
+  const renderField = (field) => {
+    const common = {
+      id: `profile-${field.name}`,
+      className: "ui-input",
+      name: field.name,
+      value: formData[field.name] ?? "",
+      onChange: handleChange,
+      disabled: !isEditing,
+    };
+
+    return (
+      <div className="ui-field" key={field.name}>
+        <label className="ui-label" htmlFor={common.id}>
+          {field.label}
+        </label>
+        {field.options ? (
+          <select {...common}>
+            {field.options.map((option) => (
+              <option key={option} value={option}>
+                {option}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <input {...common} type={field.type || "text"} autoComplete={field.autoComplete} />
+        )}
+      </div>
+    );
+  };
+
   return (
-    <section className="profile-page">
+    <section className="dash-home pf-page">
       <h1 className="ui-visually-hidden">My profile</h1>
 
-      <div className="profile-page__grid">
-        <aside className="profile-summary-card">
-          <div className="profile-avatar-block">
-            <div className={`profile-avatar-large${formData.avatarUrl ? " has-image" : ""}`}>
+      <div className="pf-grid">
+        <aside className="dash-card pf-summary">
+          <div className="pf-summary__head">
+            <div className={`pf-avatar${formData.avatarUrl ? " has-image" : ""}`}>
               {formData.avatarUrl ? (
-                <img src={formData.avatarUrl} alt={formData.fullName} className="profile-avatar-image" />
+                <img src={formData.avatarUrl} alt={formData.fullName} />
               ) : (
-                <span>{profileLetter}</span>
+                <span aria-hidden="true">{profileLetter}</span>
               )}
               {isEditing ? (
                 <>
                   <button
                     type="button"
-                    className="profile-avatar-camera"
+                    className="pf-avatar__camera"
                     onClick={handleAvatarPick}
                     aria-label="Upload profile photo"
                   >
@@ -166,7 +246,7 @@ function ProfilePage() {
                     ref={fileInputRef}
                     type="file"
                     accept="image/jpeg,image/png,image/webp,image/gif"
-                    className="profile-avatar-input"
+                    className="pf-avatar__input"
                     onChange={handleAvatarChange}
                   />
                 </>
@@ -174,199 +254,111 @@ function ProfilePage() {
             </div>
 
             {isEditing && formData.avatarUrl ? (
-              <button type="button" className="profile-avatar-remove" onClick={handleRemoveAvatar}>
+              <button type="button" className="pf-avatar__remove" onClick={handleRemoveAvatar}>
                 <FiTrash2 aria-hidden="true" />
                 Remove photo
               </button>
             ) : null}
 
-            <h2>{formData.fullName}</h2>
-            <p className="profile-summary-role">{formData.jobTitle}</p>
-            <p className="profile-summary-dept">{formData.department} Department</p>
-            <span className={`profile-status-badge${isActive ? " is-active" : ""}`}>
-              <span className="profile-status-dot" />
+            <h2 className="pf-summary__name">{formData.fullName}</h2>
+            <p className="pf-summary__role">
+              {[formData.jobTitle, formData.department].filter(Boolean).join(" · ")}
+            </p>
+            <span className={`pf-status${isActive ? " is-active" : ""}`}>
+              <i aria-hidden="true" />
               {isActive ? "Active" : kycLabel}
             </span>
           </div>
 
-          <ul className="profile-contact-list">
-            <li>
-              <FiMail aria-hidden="true" />
-              <span>{formData.email}</span>
-            </li>
-            <li>
-              <FiPhone aria-hidden="true" />
-              <span>{formData.phone}</span>
-            </li>
-            <li>
-              <FiMapPin aria-hidden="true" />
-              <span>{formData.location}</span>
-            </li>
-            <li>
-              <FiCalendar aria-hidden="true" />
-              <span>Joined {formData.joinDate}</span>
-            </li>
-          </ul>
+          <dl className="pf-details">
+            {details.map(({ label, value, Icon }) => (
+              <div key={label}>
+                <span className="pf-details__icon">
+                  <Icon size={17} aria-hidden="true" />
+                </span>
+                <dt>{label}</dt>
+                <dd>{value || "—"}</dd>
+              </div>
+            ))}
+          </dl>
+
+          <div className="pf-complete">
+            <p>
+              <strong>Profile {completeness}% complete</strong>
+              <span>
+                {filled} of {COUNTED_FIELDS.length} details
+              </span>
+            </p>
+            <div
+              className="pf-complete__bar"
+              role="progressbar"
+              aria-label="Profile completeness"
+              aria-valuenow={completeness}
+              aria-valuemin={0}
+              aria-valuemax={100}
+            >
+              <span style={{ width: `${completeness}%` }} />
+            </div>
+          </div>
         </aside>
 
-        <div className="profile-page__main">
-          <article className="profile-panel-card">
-            <header className="profile-panel-card__header">
-              <FiUser aria-hidden="true" />
-              <h3>Personal Information</h3>
-              {!isEditing ? (
-                <button type="button" className="profile-action-btn" onClick={handleStartEdit}>
-                  <FiEdit2 aria-hidden="true" />
-                  Edit Profile
-                </button>
-              ) : null}
-            </header>
+        <article className="dash-card pf-panel">
+          <header className="pf-panel__head">
+            <span className="pf-panel__icon">
+              <FiUser size={20} aria-hidden="true" />
+            </span>
+            <div>
+              <h2 className="pf-panel__title">Personal information</h2>
+              <p className="pf-panel__subtitle">
+                {isEditing ? "Change your details, then save" : "Details used across your Casypay account"}
+              </p>
+            </div>
+            {!isEditing ? (
+              <button type="button" className="ui-btn ui-btn--primary pf-panel__edit" onClick={handleStartEdit}>
+                <FiEdit2 aria-hidden="true" />
+                Edit profile
+              </button>
+            ) : null}
+          </header>
 
-            <div className="profile-form-grid">
-              <label className="ds-form-field">
-                <span className="ds-form-label">Full Name</span>
-                <input
-                  className="ds-form-input"
-                  name="fullName"
-                  value={formData.fullName}
-                  onChange={handleChange}
-                  disabled={!isEditing}
-                />
-              </label>
+          <div className={`pf-form${isEditing ? " is-editing" : ""}`}>
+            {SECTIONS.map((section) => (
+              <fieldset className="pf-section" key={section.title}>
+                <legend className="pf-section__title">{section.title}</legend>
+                <div className="pf-section__grid">{section.fields.map(renderField)}</div>
+              </fieldset>
+            ))}
 
-              <label className="ds-form-field">
-                <span className="ds-form-label">Username</span>
-                <input
-                  className="ds-form-input"
-                  name="username"
-                  value={formData.username}
-                  onChange={handleChange}
-                  disabled={!isEditing}
-                />
-              </label>
-
-              <label className="ds-form-field">
-                <span className="ds-form-label">Email Address</span>
-                <input
-                  className="ds-form-input"
-                  type="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  disabled={!isEditing}
-                  autoComplete="email"
-                />
-              </label>
-
-              <label className="ds-form-field">
-                <span className="ds-form-label">Phone Number</span>
-                <input
-                  className="ds-form-input"
-                  name="phone"
-                  value={formData.phone}
-                  onChange={handleChange}
-                  disabled={!isEditing}
-                />
-              </label>
-
-              <label className="ds-form-field">
-                <span className="ds-form-label">Job Title</span>
-                <input
-                  className="ds-form-input"
-                  name="jobTitle"
-                  value={formData.jobTitle}
-                  onChange={handleChange}
-                  disabled={!isEditing}
-                />
-              </label>
-
-              <label className="ds-form-field">
-                <span className="ds-form-label">Department</span>
-                <select
-                  className="ds-form-select"
-                  name="department"
-                  value={formData.department}
-                  onChange={handleChange}
-                  disabled={!isEditing}
-                >
-                  {DEPARTMENTS.map((department) => (
-                    <option key={department} value={department}>
-                      {department}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label className="ds-form-field ds-form-field--full">
-                <span className="ds-form-label">Bio</span>
+            <fieldset className="pf-section">
+              <legend className="pf-section__title">About</legend>
+              <div className="ui-field">
+                <label className="ui-label" htmlFor="profile-bio">
+                  Bio
+                </label>
                 <textarea
-                  className="ds-form-textarea"
+                  id="profile-bio"
+                  className="ui-input pf-bio"
                   name="bio"
                   rows={4}
                   value={formData.bio}
                   onChange={handleChange}
                   disabled={!isEditing}
                 />
-              </label>
-
-              <label className="ds-form-field">
-                <span className="ds-form-label">Location</span>
-                <input
-                  className="ds-form-input"
-                  name="location"
-                  value={formData.location}
-                  onChange={handleChange}
-                  disabled={!isEditing}
-                />
-              </label>
-
-              <label className="ds-form-field">
-                <span className="ds-form-label">Date of Birth</span>
-                <input
-                  className="ds-form-input"
-                  type="date"
-                  name="dateOfBirth"
-                  value={formData.dateOfBirth}
-                  onChange={handleChange}
-                  disabled={!isEditing}
-                />
-              </label>
-
-              <label className="ds-form-field">
-                <span className="ds-form-label">Join Date</span>
-                <input
-                  className="ds-form-input"
-                  type="date"
-                  name="joinDate"
-                  value={formData.joinDate}
-                  onChange={handleChange}
-                  disabled={!isEditing}
-                />
-              </label>
-            </div>
-
-            {isEditing ? (
-              <div className="profile-form-actions">
-                <button
-                  type="button"
-                  className="ds-secondary-btn"
-                  onClick={handleCancel}
-                  disabled={isSaving}
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  className="ds-inline-primary-btn"
-                  onClick={handleSave}
-                  disabled={isSaving}
-                >
-                  {isSaving ? "Saving..." : "Save Changes"}
-                </button>
               </div>
-            ) : null}
-          </article>
-        </div>
+            </fieldset>
+          </div>
+
+          {isEditing ? (
+            <div className="pf-actions">
+              <button type="button" className="ui-btn ui-btn--secondary" onClick={handleCancel} disabled={isSaving}>
+                Cancel
+              </button>
+              <button type="button" className="ui-btn ui-btn--primary" onClick={handleSave} disabled={isSaving}>
+                {isSaving ? "Saving..." : "Save changes"}
+              </button>
+            </div>
+          ) : null}
+        </article>
       </div>
     </section>
   );

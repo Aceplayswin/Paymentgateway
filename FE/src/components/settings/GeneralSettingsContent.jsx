@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import {
   FiActivity,
   FiBell,
+  FiCheck,
   FiMail,
   FiMoon,
   FiSettings,
@@ -48,19 +49,41 @@ function ToggleRow({ icon: Icon, title, description, enabled, onToggle }) {
   );
 }
 
-function ThemeOption({ label, icon: Icon, active, onClick }) {
+// A small picture of the dashboard in that theme, so the choice is easy to see.
+function ThemeOption({ label, icon: Icon, active, onClick, mode }) {
   return (
     <button
       type="button"
-      className={`settings-theme-option${active ? " is-active" : ""}`}
+      className={`settings-theme-option settings-theme-option--${mode}${active ? " is-active" : ""}`}
       onClick={onClick}
       aria-pressed={active}
     >
-      <Icon aria-hidden="true" />
-      {label}
+      <span className="st-preview" aria-hidden="true">
+        <span className="st-preview__side">
+          <i />
+          <i />
+          <i />
+        </span>
+        <span className="st-preview__main">
+          <span className="st-preview__bar" />
+          <span className="st-preview__cards">
+            <i />
+            <i />
+            <i />
+          </span>
+          <span className="st-preview__chart" />
+        </span>
+      </span>
+      <span className="st-theme-label">
+        <Icon aria-hidden="true" />
+        {label}
+        {active ? <FiCheck className="st-theme-label__check" aria-hidden="true" /> : null}
+      </span>
     </button>
   );
 }
+
+const RETENTION_OPTIONS = [30, 60, 90, 180];
 
 function MerchantSettings({ settings, onChange }) {
   const { theme, setTheme } = useTheme();
@@ -79,8 +102,8 @@ function MerchantSettings({ settings, onChange }) {
   };
 
   return (
-    <div className="settings-sections">
-      <article className="settings-panel-card">
+    <div className="settings-sections settings-sections--grid">
+      <article className="settings-panel-card settings-panel-card--wide">
         <SettingsCardHeader
           icon={FiMoon}
           title="Theme"
@@ -90,12 +113,14 @@ function MerchantSettings({ settings, onChange }) {
         <div className="settings-theme-options">
           <ThemeOption
             label="Light"
+            mode="light"
             icon={FiSun}
             active={theme === "light"}
             onClick={() => setTheme("light")}
           />
           <ThemeOption
             label="Dark"
+            mode="dark"
             icon={FiMoon}
             active={theme === "dark"}
             onClick={() => setTheme("dark")}
@@ -146,12 +171,10 @@ function MerchantSettings({ settings, onChange }) {
           <div className="settings-account-card__avatar">{profileInitial}</div>
           <div className="settings-account-card__details">
             <strong>{displayName || "Account user"}</strong>
-            <span className={`role-badge ${role}`}>
-              {role === "admin" ? "Admin" : "Merchant"}
-            </span>
+            <span className="st-role">{role === "admin" ? "Admin" : "Merchant"}</span>
           </div>
-          <Link to="/profile" className="ds-secondary-btn settings-account-card__action">
-            View Profile
+          <Link to="/profile" className="ui-btn ui-btn--secondary settings-account-card__action">
+            View profile
           </Link>
         </div>
       </article>
@@ -186,19 +209,20 @@ function AdminSettings({ settings, onChange }) {
     });
   };
 
-  const updateAuditRetention = (event) => {
+  const updateAuditRetention = (retentionDays) => {
+    if (retentionDays === settings.auditLogging.retentionDays) return;
     onChange({
       ...settings,
       auditLogging: {
         ...settings.auditLogging,
-        retentionDays: Number(event.target.value),
+        retentionDays,
       },
     });
   };
 
   return (
-    <div className="settings-sections">
-      <article className="settings-panel-card">
+    <div className="settings-sections settings-sections--grid">
+      <article className="settings-panel-card settings-panel-card--wide">
         <SettingsCardHeader
           icon={FiMoon}
           title="Theme"
@@ -208,12 +232,14 @@ function AdminSettings({ settings, onChange }) {
         <div className="settings-theme-options">
           <ThemeOption
             label="Light"
+            mode="light"
             icon={FiSun}
             active={theme === "light"}
             onClick={() => setTheme("light")}
           />
           <ThemeOption
             label="Dark"
+            mode="dark"
             icon={FiMoon}
             active={theme === "dark"}
             onClick={() => setTheme("dark")}
@@ -235,6 +261,24 @@ function AdminSettings({ settings, onChange }) {
             description="Track uptime, queue health, and service incidents."
             enabled={settings.systemMonitoring}
             onToggle={() => updateRoot("systemMonitoring", !settings.systemMonitoring)}
+          />
+        </div>
+      </article>
+
+      <article className="settings-panel-card">
+        <SettingsCardHeader
+          icon={FiShield}
+          title="Global Security Policy"
+          description="Platform-wide authentication and access requirements."
+        />
+
+        <div className="security-toggle-list">
+          <ToggleRow
+            icon={FiShield}
+            title="MFA Enforcement"
+            description="Require multi-factor authentication for all admin accounts."
+            enabled={settings.securityPolicy.mfaEnforcement}
+            onToggle={() => updateSecurityPolicy("mfaEnforcement")}
           />
         </div>
       </article>
@@ -266,42 +310,29 @@ function AdminSettings({ settings, onChange }) {
 
       <article className="settings-panel-card">
         <SettingsCardHeader
-          icon={FiShield}
-          title="Global Security Policy"
-          description="Platform-wide authentication and access requirements."
-        />
-
-        <div className="security-toggle-list">
-          <ToggleRow
-            icon={FiShield}
-            title="MFA Enforcement"
-            description="Require multi-factor authentication for all admin accounts."
-            enabled={settings.securityPolicy.mfaEnforcement}
-            onToggle={() => updateSecurityPolicy("mfaEnforcement")}
-          />
-        </div>
-      </article>
-
-      <article className="settings-panel-card">
-        <SettingsCardHeader
           icon={FiSettings}
           title="Audit Logging"
           description="Retention policy for admin and merchant activity logs."
         />
 
-        <label className="ds-form-field settings-retention-field">
-          <span className="ds-form-label">Retention period</span>
-          <select
-            className="ds-form-select"
-            value={settings.auditLogging.retentionDays}
-            onChange={updateAuditRetention}
-          >
-            <option value={30}>30 days</option>
-            <option value={60}>60 days</option>
-            <option value={90}>90 days</option>
-            <option value={180}>180 days</option>
-          </select>
-        </label>
+        <div className="st-retention" role="radiogroup" aria-label="Retention period">
+          {RETENTION_OPTIONS.map((days) => {
+            const active = settings.auditLogging.retentionDays === days;
+            return (
+              <button
+                key={days}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                className={`st-retention__option${active ? " is-active" : ""}`}
+                onClick={() => updateAuditRetention(days)}
+              >
+                <strong>{days}</strong>
+                <span>days</span>
+              </button>
+            );
+          })}
+        </div>
       </article>
     </div>
   );

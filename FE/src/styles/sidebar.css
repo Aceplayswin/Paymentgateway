@@ -62,17 +62,10 @@
   scrollbar-color: rgba(96, 165, 250, 0.45) transparent;
 }
 
-.sidebar-footer {
-  flex-shrink: 0;
-  padding-top: 12px;
-  border-top: 1px solid var(--ds-border);
-}
-
 /* Rows */
 .menu-link,
 .menu-parent,
-.submenu-item,
-.logout-link {
+.submenu-item {
   position: relative;
   display: flex;
   flex-shrink: 0;
@@ -90,8 +83,9 @@
   font-weight: 500;
   text-align: left;
   text-decoration: none;
+  overflow: hidden;
   cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, margin-left var(--sidebar-speed) var(--sidebar-ease);
 }
 
 .submenu-item {
@@ -100,8 +94,7 @@
 
 .menu-link svg,
 .menu-parent svg,
-.submenu-item svg,
-.logout-link svg {
+.submenu-item svg {
   flex-shrink: 0;
   width: 18px;
   height: 18px;
@@ -110,14 +103,14 @@
 .sidebar-label {
   overflow: hidden;
   min-width: 0;
-  text-overflow: ellipsis;
   white-space: nowrap;
+  /* Opening: names fade in once there is room for them */
+  transition: opacity 0.25s ease 0.15s;
 }
 
 .menu-link:hover,
 .menu-parent:hover,
-.submenu-item:hover,
-.logout-link:hover {
+.submenu-item:hover {
   background: var(--ds-hover-bg);
   color: var(--ds-active-text);
 }
@@ -131,8 +124,7 @@
 
 .menu-link:focus-visible,
 .menu-parent:focus-visible,
-.submenu-item:focus-visible,
-.logout-link:focus-visible {
+.submenu-item:focus-visible {
   outline: 2px solid #3b82f6;
   outline-offset: -2px;
 }
@@ -141,7 +133,7 @@
   width: 16px;
   height: 16px;
   margin-left: auto;
-  transition: transform 0.25s ease;
+  transition: transform 0.25s ease, opacity 0.25s ease 0.15s;
 }
 
 .menu-parent[aria-expanded="true"] .sidebar-chevron {
@@ -180,6 +172,7 @@
   width: 1px;
   background: var(--ds-border);
   content: "";
+  transition: opacity 0.25s ease 0.15s;
 }
 
 .submenu-item {
@@ -206,19 +199,13 @@
 }
 
 /* Narrow version: icons only, same rows at the same height */
-.sidebar-shell.collapsed .sidebar-label {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  clip-path: inset(50%);
-}
-
-.sidebar-shell.collapsed .sidebar-chevron {
-  display: none;
-}
-
+/* Closing: names fade out at once, while the column narrows and clips them */
+.sidebar-shell.collapsed .sidebar-label,
+.sidebar-shell.collapsed .sidebar-chevron,
 .sidebar-shell.collapsed .submenu::before {
-  display: none;
+  opacity: 0;
+  transition-delay: 0s;
+  transition-duration: 0.15s;
 }
 
 .sidebar-shell.collapsed .submenu-item {
@@ -304,85 +291,26 @@
   }
 }
 
-/* Desktop open and close. The page is laid out once; the browser then slides
-   pictures of the old and new view, so cards and charts are not redrawn on every step. */
-html[data-sidebar-moving] {
-  view-transition-name: none;
+/* Desktop open and close: the sidebar column itself slides to its new width.
+   Icons keep their place because the row padding never changes. */
+:root {
+  --sidebar-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --sidebar-speed: 0.4s;
 }
 
-html[data-sidebar-moving] .sidebar-shell {
-  border-right-color: transparent;
-  view-transition-name: sidebar;
+/* Registered as a length so the browser can animate it; the grid column
+   (index.css) reads it on every frame. */
+@property --sidebar-width {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 272px;
 }
 
-html[data-sidebar-moving] .dashboard-content {
-  view-transition-name: page;
-}
-
-html[data-sidebar-moving] .top-navbar {
-  view-transition-name: topbar;
-}
-
-html[data-sidebar-moving] .nav-right {
-  view-transition-name: topbar-right;
-}
-
-html[data-sidebar-moving] .sidebar-shell * {
-  transition: none !important;
-}
-
-::view-transition {
-  pointer-events: none;
-}
-
-::view-transition-group(*) {
-  animation-duration: 0.32s;
-  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
-}
-
-::view-transition-group(sidebar) {
-  z-index: 1;
-  box-sizing: border-box;
-  border-right: 1px solid rgba(37, 99, 235, 0.16);
-  background: #ffffff;
-}
-
-html[data-theme="dark"]::view-transition-group(sidebar) {
-  border-color: rgba(96, 165, 250, 0.2);
-  background: #0a1222;
-}
-
-::view-transition-group(topbar) {
-  background: rgba(255, 255, 255, 0.88);
-}
-
-html[data-theme="dark"]::view-transition-group(topbar) {
-  background: rgba(7, 13, 25, 0.86);
-}
-
-/* Keep real size, pinned to the left edge: text is uncovered, never stretched.
-   The quick fade keeps two versions of a text from being seen together. */
-::view-transition-old(*),
-::view-transition-new(*) {
-  width: 100%;
-  height: 100%;
-  overflow: clip;
-  object-fit: none;
-  object-position: left top;
-  animation-duration: 0.14s;
-}
-
-::view-transition-old(.picture),
-::view-transition-new(.picture) {
-  object-fit: contain;
-  object-position: center;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sidebar-shell,
-  .sidebar-shell *,
-  .sidebar-backdrop {
-    transition: none;
-    animation: none;
+@media (min-width: 1025px) {
+  .dashboard-shell {
+    transition: --sidebar-width var(--sidebar-speed) var(--sidebar-ease);
   }
 }
+
+/* The sidebar slide runs even when the system asks for reduced motion
+   (Windows "Animation effects" off): the user asked for a smooth slide. */

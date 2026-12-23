@@ -1,0 +1,853 @@
+/* Settings and Security: a side card beside the settings cards, in the dashboard style.
+   The class names are the old ones from index.css; everything here is scoped to .settings-page,
+   so it wins over those rules without touching other pages. */
+
+.settings-page .settings-page__body {
+  display: grid;
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 20px;
+}
+
+/* Side card: account, menu, current values, profile link */
+.settings-page .settings-sidebar {
+  position: static;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 22px;
+}
+
+.st-account {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--ui-line);
+}
+
+.st-account__avatar {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  border: 3px solid var(--ui-surface);
+  border-radius: 50%;
+  background: var(--ui-brand);
+  box-shadow: 0 0 0 1px var(--ui-line), 0 10px 22px rgba(37, 99, 235, 0.22);
+  color: #ffffff;
+  font-size: var(--fs-xl);
+  font-weight: 700;
+}
+
+.st-account__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.st-account__copy {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.st-account__copy strong {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--ui-text);
+  font-size: var(--fs-md);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.st-role {
+  display: inline-flex;
+  align-items: center;
+  width: max-content;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--ui-hover);
+  color: var(--ui-brand-text);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+
+.settings-page .settings-nav {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.settings-page .settings-nav__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 62px;
+  padding: 10px 12px;
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius-control);
+  background: var(--ui-surface);
+  color: var(--ui-text-muted);
+  text-decoration: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.settings-page .settings-nav__item:hover {
+  border-color: var(--ui-brand);
+  background: var(--ui-surface);
+}
+
+.settings-page .settings-nav__icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--ui-hover);
+  color: var(--ui-brand-text);
+}
+
+.settings-page .settings-nav__copy strong {
+  color: var(--ui-text);
+  font-size: var(--fs-base);
+  font-weight: 600;
+}
+
+.settings-page .settings-nav__copy span {
+  display: block;
+  overflow: visible;
+  color: var(--ui-text-muted);
+  font-size: var(--fs-xs);
+  white-space: normal;
+}
+
+/* Current section: solid brand blue, like the sidebar */
+.settings-page .settings-nav__item.is-active {
+  border-color: var(--ui-brand);
+  background: var(--ui-brand);
+  box-shadow: var(--ui-shadow-btn);
+}
+
+.settings-page .settings-nav__item.is-active .settings-nav__icon {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+.settings-page .settings-nav__item.is-active .settings-nav__copy strong,
+.settings-page .settings-nav__item.is-active .settings-nav__copy span {
+  color: #ffffff;
+}
+
+.st-summary {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border-radius: var(--ui-radius-control);
+  background: var(--ui-hover);
+}
+
+.dash-home .st-summary__title {
+  margin: 0;
+  color: var(--ui-brand-text);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Each value is its own white row; rows share the card's height, so the side card ends with the cards beside it */
+.st-summary dl {
+  display: grid;
+  flex: 1;
+  grid-auto-rows: minmax(48px, 1fr);
+  gap: 8px;
+  margin: 0;
+}
+
+.st-summary dl > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 14px 8px 8px;
+  border: 1px solid var(--ui-line);
+  border-radius: 12px;
+  background: var(--ui-surface);
+}
+
+.st-summary dt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: var(--ui-text-muted);
+  font-size: var(--fs-sm);
+}
+
+.st-summary__icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--ui-hover);
+  color: var(--ui-brand-text);
+}
+
+.st-summary dd {
+  margin: 0;
+  color: var(--ui-text);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.st-profile-link {
+  gap: 8px;
+}
+
+/* Settings cards */
+.settings-page .settings-sections {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+.settings-page .settings-sections--grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+}
+
+.settings-page .settings-panel-card--wide {
+  grid-column: 1 / -1;
+}
+
+.settings-page .settings-panel-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius-card);
+  background: var(--ui-surface);
+  box-shadow: 0 12px 32px rgba(59, 130, 246, 0.07);
+}
+
+:root[data-theme="dark"] .settings-page .settings-panel-card {
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+}
+
+.settings-page .settings-panel-card__header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.settings-page .settings-panel-card__icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--ui-hover);
+  color: var(--ui-brand-text);
+  font-size: var(--fs-lg);
+}
+
+.settings-page .settings-panel-card__header h3 {
+  margin: 0;
+  color: var(--ui-text);
+  font-size: var(--fs-md);
+  font-weight: 700;
+}
+
+.settings-page .settings-panel-card__header p {
+  margin: 2px 0 0;
+  color: var(--ui-text-muted);
+  font-size: var(--fs-sm);
+}
+
+/* Toggle rows fill their card, so cards side by side end together */
+.settings-page .security-toggle-list {
+  display: grid;
+  flex: 1;
+  grid-auto-rows: minmax(72px, 1fr);
+  gap: 12px;
+}
+
+.settings-page .security-toggle-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius-control);
+  background: var(--ui-surface);
+}
+
+.settings-page .security-toggle-row__icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--ui-hover);
+  color: var(--ui-brand-text);
+}
+
+.settings-page .security-toggle-row__copy strong {
+  display: block;
+  color: var(--ui-text);
+  font-size: var(--fs-base);
+  font-weight: 600;
+}
+
+.settings-page .security-toggle-row__copy p {
+  margin: 2px 0 0;
+  color: var(--ui-text-muted);
+  font-size: var(--fs-xs);
+}
+
+.settings-page .ds-toggle {
+  flex-shrink: 0;
+  width: 48px;
+  height: 28px;
+  padding: 3px;
+  border: 0;
+  border-radius: 999px;
+  background: #cbd5e1;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+:root[data-theme="dark"] .settings-page .ds-toggle {
+  background: #334155;
+}
+
+.settings-page .ds-toggle.is-on,
+:root[data-theme="dark"] .settings-page .ds-toggle.is-on {
+  background: var(--ui-brand);
+}
+
+.settings-page .ds-toggle__thumb {
+  width: 22px;
+  height: 22px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+}
+
+.settings-page .ds-toggle:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+
+/* Theme: two small pictures of the dashboard */
+.settings-page .settings-theme-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.settings-page .settings-theme-option {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: stretch;
+  justify-content: stretch;
+  gap: 12px;
+  min-height: 0;
+  padding: 12px;
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius-control);
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  box-shadow: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transform: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.settings-page .settings-theme-option:hover {
+  border-color: var(--ui-brand);
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  transform: none;
+}
+
+.settings-page .settings-theme-option.is-active {
+  border-color: var(--ui-brand);
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  box-shadow: 0 0 0 1px var(--ui-brand), var(--ui-shadow-btn);
+}
+
+.st-preview {
+  display: grid;
+  grid-template-columns: 22% minmax(0, 1fr);
+  gap: 8px;
+  height: 124px;
+  padding: 8px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #fafafa;
+}
+
+.st-preview__side {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 8px 6px;
+  border-radius: 6px;
+  background: #ffffff;
+}
+
+.st-preview__side i {
+  height: 7px;
+  border-radius: 4px;
+  background: #e2e8f0;
+}
+
+.st-preview__side i:first-child {
+  background: #2563eb;
+}
+
+.st-preview__main {
+  display: grid;
+  grid-template-rows: 12px auto minmax(0, 1fr);
+  gap: 6px;
+  min-width: 0;
+}
+
+.st-preview__bar {
+  border-radius: 4px;
+  background: #ffffff;
+}
+
+.st-preview__cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.st-preview__cards i {
+  height: 26px;
+  border-radius: 5px;
+  background: #ffffff;
+}
+
+.st-preview__cards i:first-child {
+  background: #2563eb;
+}
+
+.st-preview__chart {
+  border-radius: 5px;
+  background:
+    linear-gradient(to top, #93c5fd 0 40%, transparent 40%) 10% 100% / 10% 100% no-repeat,
+    linear-gradient(to top, #2563eb 0 70%, transparent 70%) 30% 100% / 10% 100% no-repeat,
+    linear-gradient(to top, #93c5fd 0 55%, transparent 55%) 50% 100% / 10% 100% no-repeat,
+    linear-gradient(to top, #2563eb 0 85%, transparent 85%) 70% 100% / 10% 100% no-repeat,
+    linear-gradient(to top, #93c5fd 0 60%, transparent 60%) 90% 100% / 10% 100% no-repeat,
+    #ffffff;
+  background-origin: content-box;
+  padding: 6px 4px 0;
+}
+
+.settings-theme-option--dark .st-preview {
+  background: #070d19;
+}
+
+.settings-theme-option--dark .st-preview__side,
+.settings-theme-option--dark .st-preview__bar,
+.settings-theme-option--dark .st-preview__cards i:not(:first-child) {
+  background: #0d1528;
+}
+
+.settings-theme-option--dark .st-preview__side i:not(:first-child) {
+  background: #1e2a44;
+}
+
+.settings-theme-option--dark .st-preview__chart {
+  background-color: #0d1528;
+}
+
+.settings-theme-option--light .st-preview {
+  box-shadow: inset 0 0 0 1px #e2e8f0;
+}
+
+.st-theme-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px;
+  font-size: var(--fs-base);
+  font-weight: 600;
+}
+
+.st-theme-label svg {
+  color: var(--ui-brand-text);
+}
+
+.st-theme-label__check {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  margin-left: auto;
+  padding: 4px;
+  border-radius: 50%;
+  background: var(--ui-brand);
+  stroke-width: 3;
+}
+
+.st-theme-label .st-theme-label__check {
+  color: #ffffff;
+}
+
+/* Audit log retention: four choices as pills */
+.st-retention {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(72px, 1fr);
+  gap: 12px;
+}
+
+.st-retention__option {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 2px;
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius-control);
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.st-retention__option:hover {
+  border-color: var(--ui-brand);
+}
+
+.st-retention__option strong {
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.st-retention__option span {
+  color: var(--ui-text-muted);
+  font-size: var(--fs-xs);
+}
+
+.st-retention__option.is-active {
+  border-color: var(--ui-brand);
+  background: var(--ui-brand);
+  box-shadow: var(--ui-shadow-btn);
+  color: #ffffff;
+}
+
+.st-retention__option.is-active span {
+  color: #dbeafe;
+}
+
+.st-retention__option:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+
+/* Merchant account card */
+.settings-page .settings-account-card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius-control);
+  background: var(--ui-surface);
+  text-align: center;
+}
+
+.settings-page .settings-account-card__avatar {
+  width: 64px;
+  height: 64px;
+  background: var(--ui-brand);
+  font-size: var(--fs-xl);
+}
+
+.settings-page .settings-account-card__details {
+  justify-items: center;
+  gap: 8px;
+}
+
+.settings-page .settings-account-card__details strong {
+  color: var(--ui-text);
+}
+
+.settings-page .settings-account-card__action {
+  width: 100%;
+  margin-top: 4px;
+}
+
+/* Security page: fields, password strength, buttons, sign-in table */
+/* Current password on its own row, New and Confirm side by side, strength below them */
+.settings-page .security-password-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+}
+
+.settings-page .security-password-form > .ds-form-field:first-child,
+.settings-page .security-password-form > .password-strength {
+  grid-column: 1 / -1;
+}
+
+.settings-page .security-password-form > .password-strength {
+  order: 1;
+}
+
+.settings-page .ds-form-label {
+  color: var(--ui-text-muted);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+}
+
+.settings-page .ds-form-input {
+  height: var(--ui-control-height);
+  min-height: 0;
+  padding: 0 16px;
+  border: 1px solid var(--ui-field-line);
+  border-radius: var(--ui-radius-control);
+  background: var(--ui-field-bg);
+  color: var(--ui-text);
+}
+
+.settings-page .ds-password-input {
+  padding-right: 52px;
+}
+
+.settings-page .ds-form-input:focus {
+  border-color: var(--ui-focus);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.settings-page .ds-password-toggle {
+  right: 8px;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  color: var(--ui-text-muted);
+}
+
+.settings-page .password-strength__fill {
+  background: var(--ui-brand);
+}
+
+.settings-page .settings-panel-card__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--ui-line);
+}
+
+.settings-page .ds-secondary-btn,
+.settings-page .ds-inline-primary-btn {
+  height: var(--ui-control-height);
+  min-height: 0;
+  padding: 0 22px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: var(--fs-base);
+  font-weight: 600;
+  transform: none;
+}
+
+.settings-page .ds-secondary-btn {
+  border: 1px solid var(--ui-line);
+  background: var(--ui-surface);
+  color: var(--ui-text);
+}
+
+.settings-page .ds-secondary-btn:hover {
+  border-color: var(--ui-brand);
+  background: var(--ui-surface);
+  color: var(--ui-text);
+}
+
+.settings-page .ds-inline-primary-btn {
+  border: 0;
+  background: var(--ui-brand);
+  box-shadow: var(--ui-shadow-btn);
+  color: #ffffff;
+}
+
+.settings-page .ds-inline-primary-btn:hover {
+  background: var(--ui-brand-hover);
+  transform: none;
+}
+
+.settings-page .security-activity-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius-control);
+}
+
+.settings-page .security-activity-table th {
+  background: var(--ui-hover);
+  color: var(--ui-text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+
+.settings-page .security-activity-table th,
+.settings-page .security-activity-table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--ui-line);
+}
+
+.settings-page .security-activity-table td {
+  color: var(--ui-text);
+  font-size: var(--fs-sm);
+}
+
+.settings-page .security-activity-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Laptops with the sidebar open and tablets: the side card goes on top */
+@container dash (max-width: 979px) {
+  .settings-page .settings-page__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Account, menu and profile link on the left, current values on the right */
+  .settings-page .settings-sidebar {
+    display: grid;
+    grid-template-areas:
+      "account summary"
+      "nav summary"
+      "link summary";
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    column-gap: 20px;
+  }
+
+  .st-account {
+    grid-area: account;
+  }
+
+  .settings-page .settings-nav {
+    grid-area: nav;
+    grid-auto-rows: minmax(62px, 1fr);
+  }
+
+  .st-summary {
+    grid-area: summary;
+  }
+
+  .st-profile-link {
+    grid-area: link;
+  }
+}
+
+@container dash (max-width: 759px) {
+  .settings-page .settings-sections--grid,
+  .settings-page .security-password-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Phones: one column, centred headings */
+@container dash (max-width: 639px) {
+  .settings-page .settings-sidebar {
+    grid-template-areas: "account" "nav" "summary" "link";
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    padding: 20px 16px;
+  }
+
+  .st-account {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .st-account__copy {
+    justify-items: center;
+  }
+
+  .settings-page .settings-panel-card {
+    padding: 20px 16px;
+  }
+
+  .settings-page .settings-panel-card__header {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .settings-page .settings-theme-options {
+    gap: 10px;
+  }
+
+  .st-preview {
+    height: 92px;
+  }
+
+  .st-theme-label {
+    justify-content: center;
+  }
+
+  .st-theme-label__check {
+    margin-left: 0;
+  }
+
+  .settings-page .security-toggle-row {
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .settings-page .settings-panel-card__actions {
+    flex-direction: column-reverse;
+  }
+
+  .settings-page .settings-panel-card__actions button {
+    width: 100%;
+  }
+
+  /* 16px text on phones, so iPhones do not zoom into a field */
+  .settings-page .ds-form-input {
+    font-size: 16px;
+  }
+}
+
+@container dash (max-width: 359px) {
+  .settings-page .security-toggle-row__icon {
+    display: none;
+  }
+
+  .settings-page .security-toggle-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}

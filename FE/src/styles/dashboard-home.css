@@ -298,20 +298,28 @@
   color: var(--ui-text-muted);
 }
 
-/* Number cards */
+/* Number cards: compact, so the content below them starts higher */
 .dash-kpi {
   position: relative;
-  padding: 20px;
+  padding: 16px 18px;
 }
 
 .dash-kpi__icon {
   position: absolute;
-  top: 20px;
-  right: 20px;
+  top: 16px;
+  right: 16px;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+}
+
+.dash-kpi__icon svg {
+  width: 18px;
+  height: 18px;
 }
 
 .dash-home .dash-kpi__label {
-  padding-right: 44px;
+  padding-right: 40px;
   color: var(--ui-text-muted);
   font-size: var(--fs-sm);
   font-weight: 500;
@@ -319,9 +327,9 @@
 }
 
 .dash-home .dash-kpi__value {
-  margin: 10px 0 12px;
+  margin: 6px 0 8px;
   color: var(--ui-text);
-  font-size: var(--fs-2xl);
+  font-size: var(--fs-xl);
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: -0.02em;
@@ -687,6 +695,11 @@
   min-height: 320px;
 }
 
+/* Same height as a loaded number card, so nothing jumps */
+.dash-skeleton--kpi {
+  min-height: 112px;
+}
+
 @keyframes dash-pulse {
   to {
     opacity: 0.5;
@@ -764,29 +777,126 @@
     gap: 14px;
   }
 
+  /* Phone hero: no blue panel, it sits straight on the page background.
+     The figure on top, the cards on a soft dotted glow, then two equal buttons. */
   .dash-hero {
     grid-template-columns: minmax(0, 1fr);
     justify-items: center;
+    min-height: 0;
+    /* Sides clip the wide picture; top and bottom let shadows show */
+    overflow: clip visible;
+    background: transparent;
+    box-shadow: none;
+    color: var(--ui-text);
     text-align: center;
   }
 
+  .dash-hero::before {
+    position: absolute;
+    inset: 28% 0 16%;
+    background: radial-gradient(rgba(37, 99, 235, 0.22) 1px, transparent 1.5px) 0 0 / 16px 16px;
+    content: "";
+    -webkit-mask-image: radial-gradient(ellipse 60% 55% at 50% 50%, #000, transparent);
+    mask-image: radial-gradient(ellipse 60% 55% at 50% 50%, #000, transparent);
+    pointer-events: none;
+  }
+
   .dash-hero__copy {
-    padding: 28px 20px 0;
+    display: contents;
   }
 
-  .dash-hero .dash-trend,
-  .dash-hero__actions,
-  .dash-kpi .dash-trend {
+  .dash-home .dash-hero__label {
+    order: 1;
+    padding: 8px 20px 0;
+    color: var(--ui-text-muted);
+    font-size: var(--fs-base);
+  }
+
+  .dash-home .dash-hero__value {
+    order: 2;
+    color: var(--ui-text);
+    margin: 6px 0 10px;
+    padding: 0 20px;
+    font-size: 2.5rem;
+  }
+
+  .dash-hero .dash-trend {
+    order: 3;
     justify-content: center;
+    padding: 0 20px;
   }
 
-  .dash-hero__actions {
-    margin-top: 20px;
+  .dash-hero .dash-trend__chip {
+    background: var(--ui-hover);
+    color: var(--ui-brand-text);
+  }
+
+  .dash-hero .dash-trend__chip--good {
+    background: var(--ui-success-bg);
+    color: var(--ui-success);
+  }
+
+  .dash-hero .dash-trend__chip--bad {
+    background: var(--ui-danger-bg);
+    color: var(--ui-danger);
+  }
+
+  .dash-home .dash-hero .dash-trend__note {
+    color: var(--ui-text-muted);
   }
 
   .dash-hero__image {
-    width: min(320px, 100%);
-    margin: 4px 0 8px;
+    position: relative;
+    order: 4;
+    align-self: center;
+    width: min(110%, 420px);
+    max-height: none;
+    margin: 8px 0;
+    object-fit: contain;
+  }
+
+  .dash-hero__actions {
+    position: relative;
+    order: 5;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-self: stretch;
+    gap: 10px;
+    margin: 0;
+    padding: 6px 0 4px;
+  }
+
+  .dash-hero__btn {
+    justify-content: center;
+    min-width: 0;
+    padding: 0 12px;
+    background: var(--ui-brand);
+    color: #ffffff;
+    box-shadow: var(--ui-shadow-btn);
+  }
+
+  .dash-hero__btn:hover {
+    background: var(--ui-brand-hover);
+  }
+
+  .dash-hero__btn--line {
+    border-color: var(--ui-line);
+    background: var(--ui-surface);
+    color: var(--ui-text);
+    box-shadow: none;
+  }
+
+  .dash-hero__btn--line:hover {
+    border-color: var(--ui-brand);
+    background: var(--ui-surface);
+  }
+
+  .dash-hero__btn:focus-visible {
+    outline-color: var(--ui-brand);
+  }
+
+  .dash-kpi .dash-trend {
+    justify-content: center;
   }
 
   .dash-links {
@@ -813,13 +923,13 @@
     display: grid;
     align-content: start;
     justify-items: center;
-    padding: 18px 10px;
+    padding: 14px 10px;
     text-align: center;
   }
 
   .dash-kpi__icon {
     position: static;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
   }
 
   .dash-home .dash-kpi__label {
@@ -828,8 +938,8 @@
   }
 
   .dash-home .dash-kpi__value {
-    margin: 4px 0 8px;
-    font-size: var(--fs-xl);
+    margin: 4px 0 6px;
+    font-size: var(--fs-lg);
   }
 
   .dash-panel--side,
@@ -863,11 +973,21 @@
   }
 }
 
-@container dash (max-width: 319px) {
-  .dash-hero__copy {
-    padding-inline: 12px;
+/* Upright phones: the hero is a portrait, 2:3, and the picture fills its middle row */
+@container dash (max-width: 479px) {
+  .dash-hero {
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+    aspect-ratio: 2 / 3;
   }
 
+  .dash-hero__image {
+    width: 110%;
+    height: 100%;
+    margin: 0;
+  }
+}
+
+@container dash (max-width: 319px) {
   .dash-hero__btn {
     padding: 0 13px;
     font-size: var(--fs-sm);

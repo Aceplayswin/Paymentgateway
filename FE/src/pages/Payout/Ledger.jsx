@@ -1,67 +1,85 @@
-import { useCallback, useEffect, useState } from "react";
-import { FiDownload } from "react-icons/fi";
-import DataTable from "../../components/DataTable";
+import { FiArrowDownLeft, FiArrowUpRight, FiBookOpen, FiDownload } from "react-icons/fi";
+import Badge from "../../components/Badge";
 import { fetchPayoutLedger } from "../../Api";
 import { getUserRole } from "../../utils/authStorage";
-import { showServerErrorToast } from "../../utils/toast";
+import { buildFilterSections } from "../../utils/filterUtils";
+import { toRupee } from "../Dashboard/dashboardFormat";
+import { LeadCell } from "../Merchant/MerchantParts";
+import { withStatus } from "../Payin/payinFormat";
+import { DateLines, Money, PayinListPage } from "../Payin/PayinParts";
+
+// Built once: a new list on every render would reset the filters.
+const FILTERS = buildFilterSections({
+  filterKey: "type",
+  filterOptions: [
+    { value: "credit", label: "Credit" },
+    { value: "debit", label: "Debit" },
+  ],
+});
+const SEARCHABLE_KEYS = ["entryId", "type", "referenceId", "timestamp", "merchant"];
+
+const DOWNLOAD_BUTTON = (
+  <button type="button" className="outline-btn">
+    <FiDownload aria-hidden="true" />
+    Download Ledger
+  </button>
+);
+
+const isCredit = (row) => String(row.type).toLowerCase() === "credit";
+
+const LEAD_COLUMN = {
+  label: "Entry",
+  render: (row) => (
+    <LeadCell
+      title={row.entryId || "Ledger entry"}
+      sub={isCredit(row) ? "Money in" : "Money out"}
+      Icon={isCredit(row) ? FiArrowDownLeft : FiArrowUpRight}
+    />
+  ),
+};
+
+function readKpis(rows, total) {
+  const credits = withStatus(rows, "type", "credit").length;
+  const debits = withStatus(rows, "type", "debit").length;
+
+  return [
+    { label: "Ledger entries", value: total.toLocaleString("en-IN"), Icon: FiBookOpen, note: "All entries so far" },
+    { label: "Credits", value: credits, Icon: FiArrowDownLeft, note: "Money added to the balance" },
+    { label: "Debits", value: debits, Icon: FiArrowUpRight, note: "Money taken from the balance" },
+  ];
+}
 
 function Ledger() {
-  const isHoldingAdminRole = getUserRole() === "admin";
-  const [rows, setRows] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  const loadLedger = useCallback(async () => {
-    setLoading(true);
-
-    try {
-      const response = await fetchPayoutLedger();
-      setRows(Array.isArray(response.data) ? response.data : []);
-    } catch (error) {
-      setRows([]);
-      showServerErrorToast(error);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    loadLedger();
-  }, [loadLedger]);
-
-  const tableColumns = [
-    { key: "entryId", label: "Entry ID" },
-    isHoldingAdminRole ? { key: "merchant", label: "Merchant" } : null,
-    { key: "type", label: "Debit / Credit", type: "badge" },
-    { key: "balance", label: "Balance" },
-    { key: "referenceId", label: "Reference ID" },
-    { key: "timestamp", label: "Timestamp" },
-  ].filter(Boolean);
+  const isAdmin = getUserRole() === "admin";
 
   return (
-    <section>
-      <h1 className="ui-visually-hidden">Ledger</h1>
-      {loading ? (
-        <p className="table-empty">Loading ledger entries...</p>
-      ) : (
-        <DataTable
-          title="Ledger Entries"
-          actions={
-            <button type="button" className="outline-btn">
-              <FiDownload />
-              Download Ledger
-            </button>
-          }
-          rows={rows}
-          columns={tableColumns}
-          searchableKeys={["entryId", "type", "referenceId", "timestamp", "merchant"]}
-          filterKey="type"
-          filterOptions={[
-            { value: "credit", label: "Credit" },
-            { value: "debit", label: "Debit" },
-          ]}
-        />
-      )}
-    </section>
+    <PayinListPage
+      title="Ledger"
+      tableTitle="Ledger entries"
+      fetchRows={fetchPayoutLedger}
+      readKpis={readKpis}
+      idKey="entryId"
+      leadColumn={LEAD_COLUMN}
+      columns={[
+        ...(isAdmin ? [{ label: "Merchant", render: (row) => row.merchant || "—" }] : []),
+        { label: "Type", render: (row) => <Badge status={row.type || "Debit"} /> },
+        { label: "Balance", render: (row) => <Money value={row.balance} /> },
+        { label: "Reference", render: (row) => row.referenceId || "—" },
+        { label: "Date", render: (row) => <DateLines value={row.timestamp} /> },
+      ]}
+      readDetails={(row) => [
+        ...(isAdmin ? [{ label: "Merchant", value: row.merchant }] : []),
+        { label: "Type", value: <Badge status={row.type || "Debit"} /> },
+        { label: "Balance after", value: toRupee(row.balance) },
+        { label: "Reference", value: row.referenceId },
+        { label: "Date", value: row.timestamp },
+      ]}
+      empty={{ Icon: FiBookOpen, title: "No ledger entries yet", text: "Credits and debits on the payout balance will show here." }}
+      searchPlaceholder="Search entries"
+      searchableKeys={SEARCHABLE_KEYS}
+      filterSections={FILTERS}
+      actions={DOWNLOAD_BUTTON}
+    />
   );
 }
 

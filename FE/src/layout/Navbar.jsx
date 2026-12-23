@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { FiMenu, FiSearch, FiX } from "react-icons/fi";
-import NotificationBell from "../components/NotificationBell";
 import ThemeToggle from "../components/ThemeToggle";
 import ProfileMenu from "../components/ProfileMenu";
 import { getUserDisplayName } from "../utils/authStorage";
@@ -87,7 +86,6 @@ function Navbar({ isMobile, sidebarOpen, onToggleSidebar, merchantName, darkMode
           </div>
 
           <div className="nav-right">
-            <NotificationBell />
             <ThemeToggle darkMode={darkMode} onToggle={onToggleTheme} />
             <ProfileMenu merchantName={userName} onLogout={onLogout} />
           </div>

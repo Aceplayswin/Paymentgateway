@@ -360,10 +360,12 @@ tbody tr:hover .merchant-cell__avatar {
     text-align: center;
   }
 
+  /* Two buttons per row, so four buttons make an even 2 x 2 block */
   .merchant-page .table-controls .filter-btn,
   .merchant-page .table-controls .outline-btn {
-    flex: 1;
+    flex: 1 1 calc(50% - 4px);
     justify-content: center;
+    min-width: 0;
   }
 
   .merchant-page .pagination-wrap {
@@ -385,7 +387,7 @@ tbody tr:hover .merchant-cell__avatar {
 /* On desktop the two cards reach the bottom of the window */
 @container dash (min-width: 1020px) {
   .payin-panels {
-    min-height: min(calc(100dvh - 291px), 640px);
+    min-height: min(calc(100dvh - 270px), 640px);
   }
 }
 
@@ -463,6 +465,92 @@ tbody tr:hover .merchant-cell__avatar {
 
 .payin-loading {
   min-height: 280px;
+}
+
+/* Payout balance: how the money is split, with the transfer buttons */
+.balance-split {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 18px;
+  min-height: 100%;
+}
+
+.balance-split__bar {
+  display: flex;
+  gap: 4px;
+  height: 14px;
+  overflow: hidden;
+  border-radius: 999px;
+}
+
+.balance-split__bar span {
+  min-width: 8px;
+  border-radius: 999px;
+}
+
+.balance-split__bar .balance-split__none {
+  flex: 1;
+  background: var(--ui-line);
+}
+
+.balance-split__list {
+  display: grid;
+  align-content: stretch;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.balance-split__list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 10px 14px;
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius-control);
+}
+
+.balance-split__list i {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.balance-split__list li > span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.balance-split__list strong {
+  color: var(--ui-text);
+  font-size: var(--fs-base);
+  font-weight: 600;
+}
+
+.balance-split__list small {
+  color: var(--ui-text-muted);
+  font-size: var(--fs-xs);
+}
+
+.balance-split__list .balance-split__value {
+  margin-left: auto;
+  text-align: right;
+}
+
+.balance-split__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.balance-split__actions .ui-btn {
+  min-width: 0;
+  padding: 0 12px;
+  white-space: nowrap;
 }
 
 /* Gateway page */
@@ -640,6 +728,23 @@ tbody tr:hover .merchant-cell__avatar {
     flex-direction: column;
     gap: 6px;
   }
+
+  .balance-split__list li {
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    padding: 14px;
+    text-align: center;
+  }
+
+  .balance-split__list li > span {
+    justify-items: center;
+  }
+
+  .balance-split__list .balance-split__value {
+    margin-left: 0;
+    text-align: center;
+  }
 }
 
 /* Three buttons in a narrow row: the labels are clear without icons */
@@ -661,7 +766,21 @@ tbody tr:hover .merchant-cell__avatar {
   }
 
   .merchant-page .table-controls .filter-btn,
-  .merchant-page .table-controls .outline-btn {
+  .merchant-page .table-controls .outline-btn,
+  .merchant-page .table-controls .dash-view-all {
     flex: 0 0 auto;
+  }
+}
+
+/* Very narrow phones: half-width table buttons keep their label on one line */
+@media (max-width: 359px) {
+  .merchant-page .table-controls .filter-btn,
+  .merchant-page .table-controls .outline-btn {
+    padding: 0 10px;
+    white-space: nowrap;
+  }
+
+  .merchant-page .table-controls .outline-btn svg {
+    display: none;
   }
 }

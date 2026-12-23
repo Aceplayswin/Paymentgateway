@@ -426,7 +426,10 @@ h1 {
 
 :root {
   --filter-panel-width: 340px;
-  --filter-panel-transition: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  /* Same speed and curve as the sidebar slide (sidebar.css) */
+  --filter-panel-speed: 0.4s;
+  --filter-panel-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --filter-panel-transition: var(--filter-panel-speed) var(--filter-panel-ease);
   --content-block-gap: 18px;
 }
 
@@ -854,9 +857,16 @@ h1 {
   overflow: hidden;
   transform: none;
   z-index: 2;
-  border: none;
+  border: 1px solid transparent;
+  border-radius: 14px;
   box-shadow: none;
-  transition: width var(--filter-panel-transition), min-width var(--filter-panel-transition), flex-basis var(--filter-panel-transition);
+  transition:
+    width var(--filter-panel-transition),
+    min-width var(--filter-panel-transition),
+    max-width var(--filter-panel-transition),
+    flex-basis var(--filter-panel-transition),
+    border-color 0.2s ease,
+    box-shadow var(--filter-panel-transition);
   will-change: width;
 }
 
@@ -872,13 +882,42 @@ h1 {
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
 }
 
+/* Like the sidebar: the contents keep their full width and are clipped by the
+   sliding panel, so nothing re-wraps while it moves. They fade out quickly when
+   closing and fade in after a short delay when opening. */
 .filter-panel--docked .filter-panel__body {
   display: flex;
   flex-direction: column;
-  width: 100%;
+  flex: 0 0 auto;
+  width: calc(var(--filter-panel-width) - 2px);
   min-width: 0;
   height: 100%;
   min-height: inherit;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.filter-panel--docked.is-open .filter-panel__body {
+  opacity: 1;
+  transition: opacity 0.25s ease 0.15s;
+}
+
+/* The slide runs even when the system asks for reduced motion (Windows
+   "Animation effects" off), as the sidebar does. landing.css shortens every
+   transition in that case, so the durations are restored here. */
+@media (prefers-reduced-motion: reduce) {
+  .filter-layout,
+  .filter-panel.filter-panel--docked {
+    transition-duration: var(--filter-panel-speed) !important;
+  }
+
+  .filter-panel--docked .filter-panel__body {
+    transition-duration: 0.15s !important;
+  }
+
+  .filter-panel--docked.is-open .filter-panel__body {
+    transition-duration: 0.25s !important;
+  }
 }
 
 .dashboard-shell.dark .filter-panel {
@@ -1136,6 +1175,10 @@ h1 {
     width: 100%;
     min-width: 0;
     transform: none;
+  }
+
+  .filter-panel--docked .filter-panel__body {
+    width: 100%;
   }
 }
 

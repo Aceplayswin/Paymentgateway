@@ -35,14 +35,17 @@ import {
 } from "recharts";
 import { Link } from "react-router-dom";
 import cardsImage from "../../assets/dashboard-cards.webp";
-import DataTable from "../../components/DataTable";
+import Badge from "../../components/Badge";
 import { useTheme } from "../../context/ThemeProvider";
 import { getChartTheme } from "../../utils/chartTheme";
 import { fetchDashboardSummary } from "../../Api";
 import { fetchSubmittedKycRequests } from "../../services/kyc";
 import { fetchPendingMerchantRequests } from "../../services/merchantAdmin";
 import { getUserRole } from "../../utils/authStorage";
+import { buildFilterSections } from "../../utils/filterUtils";
 import { showServerErrorToast } from "../../utils/toast";
+import { LeadCell, MerchantTable } from "../Merchant/MerchantParts";
+import { DateLines } from "../Payin/PayinParts";
 import {
   ChartTooltip,
   DashboardSkeleton,
@@ -77,6 +80,8 @@ const STATUS_OPTIONS = [
   { value: "refunded", label: "Refunded" },
 ];
 const SEARCH_KEYS = ["transactionId", "customer", "merchant", "method", "status"];
+// One shared empty list, so the table filters do not reset on every render.
+const NO_ROWS = [];
 
 function methodIcon(name) {
   const method = String(name).toLowerCase();
@@ -95,25 +100,23 @@ function MethodName({ name }) {
   );
 }
 
+// The first column is the row heading, and the heading of the card on small screens.
 const TABLE_COLUMNS = [
   {
-    key: "transactionId",
-    label: "Transaction",
-    render: (row) => (
-      <span className="dash-txn">
-        <strong>{row.transactionId}</strong>
-        <small>{row.timestamp}</small>
-      </span>
-    ),
+    label: "Customer",
+    render: (row) => <LeadCell title={row.customer || "Customer"} sub={row.transactionId} />,
   },
-  { key: "customer", label: "Customer" },
-  { key: "merchant", label: "Merchant", adminOnly: true },
-  { key: "method", label: "Method", render: (row) => <MethodName name={row.method} /> },
-  { key: "amount", label: "Amount", render: (row) => <strong className="dash-amount">{toRupee(row.amount)}</strong> },
-  { key: "status", label: "Status", type: "badge" },
+  { label: "Merchant", adminOnly: true, render: (row) => row.merchant || "—" },
+  { label: "Method", render: (row) => (row.method ? <MethodName name={row.method} /> : "—") },
+  { label: "Amount", render: (row) => <strong className="dash-amount">{toRupee(row.amount)}</strong> },
+  { label: "Status", render: (row) => <Badge status={row.status || "Pending"} /> },
+  { label: "Date", render: (row) => <DateLines value={row.timestamp} /> },
 ];
 const ADMIN_COLUMNS = TABLE_COLUMNS;
 const MERCHANT_COLUMNS = TABLE_COLUMNS.filter((column) => !column.adminOnly);
+const TABLE_FILTERS = buildFilterSections({ filterKey: "status", filterOptions: STATUS_OPTIONS });
+const TABLE_EMPTY = { Icon: FiCreditCard, title: "No transactions yet", text: "Payments from customers will show here." };
+const getTransactionKey = (row) => row.transactionId;
 
 // A failed count shows as a dash; it must not hide the rest of the page.
 async function countRequests(request, readCount) {
@@ -471,22 +474,28 @@ function Home() {
             </Panel>
           </div>
 
-          <DataTable
-            title="Recent transactions"
-            rows={summary.recentTransactions || []}
-            columns={isAdmin ? ADMIN_COLUMNS : MERCHANT_COLUMNS}
-            searchableKeys={SEARCH_KEYS}
-            filterKey="status"
-            filterOptions={STATUS_OPTIONS}
-            showExport={false}
-            emptyText="No transactions to show."
-            actions={
-              <Link className="dash-view-all" to="/payin/transactions">
-                View all
-                <FiArrowRight size={16} aria-hidden="true" />
-              </Link>
-            }
-          />
+          {/* Same table as the list pages: rows become cards when the columns no longer fit */}
+          <div className="merchant-page">
+            <MerchantTable
+              title="Recent transactions"
+              rows={summary.recentTransactions || NO_ROWS}
+              columns={isAdmin ? ADMIN_COLUMNS : MERCHANT_COLUMNS}
+              getRowKey={getTransactionKey}
+              loading={false}
+              errorMessage=""
+              empty={TABLE_EMPTY}
+              searchPlaceholder="Search transactions"
+              searchableKeys={SEARCH_KEYS}
+              filterSections={TABLE_FILTERS}
+              pageSize={5}
+              actions={
+                <Link className="dash-view-all" to="/payin/transactions">
+                  View all
+                  <FiArrowRight size={16} aria-hidden="true" />
+                </Link>
+              }
+            />
+          </div>
         </>
       ) : null}
     </section>
